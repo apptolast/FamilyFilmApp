@@ -1,10 +1,10 @@
 [versions]
 # Toolchain & build
-agp = "9.2.1"
-kotlin = "2.4.0"
-ksp = "2.3.7"
-composeMultiplatform = "1.11.1"
-material3 = "1.11.0-alpha07"
+agp = "9.5.3"
+kotlin = "2.4.21"
+ksp = "2.3.14"
+composeMultiplatform = "1.12.2"
+material3 = "1.12.0-alpha03"
 
 # SDKs
 android-compileSdk = "37"
@@ -14,51 +14,51 @@ ios-deploymentTarget = "16.0"
 
 # JetBrains/AndroidX libs in commonMain
 androidx-activity = "1.13.0"
-androidx-appcompat = "1.7.1"
-androidx-core = "1.19.0"
-androidx-lifecycle = "2.10.0"
-androidx-navigation-compose-mp = "2.9.2"
-androidx-room = "2.8.4"
-androidx-sqlite = "2.6.2"
+androidx-appcompat = "1.8.0"
+androidx-core = "1.19.1"
+androidx-lifecycle = "2.11.0"
+androidx-navigation-compose-mp = "2.10.0"
+androidx-room = "2.8.5"
+androidx-sqlite = "2.7.1"
 androidx-credentials = "1.6.0"
 core-splashscreen = "1.2.0"
 
 # Coroutines / serialization / datetime
 coroutines = "1.11.0"
-kotlinxSerialization = "1.11.0"
+kotlinxSerialization = "1.13.0"
 kotlinxDatetime = "0.8.0"
 
 # HTTP
-ktor = "3.5.0"
+ktor = "3.6.2"
 
 # DI
-koin-bom = "4.2.1"
+koin-bom = "4.2.2"
 
 # DB extras
 multiplatformSettings = "1.3.0"
 
 # Images
-coil = "3.4.0"
+coil = "3.6.3"
 
 # Files / media picker (KMP)
-filekit = "0.14.1"
+filekit = "0.17.1"
 
 # Firebase
-firebase-gitlive = "2.4.0"
-firebase-bom-android = "34.14.0"
-google-services-plugin = "4.4.4"
-firebase-crashlytics-plugin = "3.0.7"
+firebase-gitlive = "2.8.0"
+firebase-bom-android = "34.19.0"
+google-services-plugin = "4.6.0"
+firebase-crashlytics-plugin = "3.0.8"
 
 # Build secrets
-buildkonfig = "6.0.9"
+buildkonfig = "6.1.2"
 
 # Auth (Android-only)
-googleid = "1.2.0"
+googleid = "1.2.1"
 
 # Monetization (Android-only Android side; iOS via SPM)
-play-services-ads = "25.3.0"
+play-services-ads = "25.5.0"
 user-messaging-platform = "4.0.0"
-revenuecat = "10.7.0"
+revenuecat = "11.5.0"
 play-review-ktx = "2.0.2"
 
 # Paging (multiplatform — cashapp port; uses app.cash.paging namespace)
@@ -68,8 +68,8 @@ paging-mp = "3.3.0-alpha02-0.5.1"
 junit = "4.13.2"
 androidx-testExt = "1.3.0"
 androidx-espresso = "3.7.0"
-androidx-compose-ui-test = "1.11.2"
-mokkery = "3.4.1"
+androidx-compose-ui-test = "1.12.1"
+mokkery = "3.6.0"
 turbine = "1.2.1"
 
 # Code style
@@ -158,6 +158,7 @@ filekit-dialogs-compose = { module = "io.github.vinceglb:filekit-dialogs-compose
 
 # Firebase via GitLive (commonMain)
 firebase-gitlive-common = { module = "dev.gitlive:firebase-common", version.ref = "firebase-gitlive" }
+firebase-gitlive-common-internal = { module = "dev.gitlive:firebase-common-internal", version.ref = "firebase-gitlive" }
 firebase-gitlive-auth = { module = "dev.gitlive:firebase-auth", version.ref = "firebase-gitlive" }
 firebase-gitlive-firestore = { module = "dev.gitlive:firebase-firestore", version.ref = "firebase-gitlive" }
 firebase-gitlive-functions = { module = "dev.gitlive:firebase-functions", version.ref = "firebase-gitlive" }

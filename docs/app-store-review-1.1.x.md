@@ -571,8 +571,9 @@ does not present it. This addresses the case where the request did not appear
 on iPad. The purpose string now describes the actual use (personalised ads).
 
 Recording: we are an independent developer and do not have access to a
-physical iPhone or iPad. The attached recording shows this exact build, from a
-fresh install, in the iPad Air 13-inch (M4) simulator running iPadOS 27.2.
+physical iPhone or iPad. The attached recording shows version 1.1.6, a Release
+build of the same source code as this submission, from a fresh install in the
+iPad Air 13-inch (M4) simulator running iPadOS 27.2.
 
 IN-APP PURCHASES
 Chat Premium (auto-renewable subscription):
@@ -619,8 +620,9 @@ We have also updated the purpose string so it describes the actual use
 
 About the recording: we are an independent developer and do not own a
 physical iPhone or iPad, so we cannot provide a device recording. The attached
-recording shows this build from a fresh install in the iPad Air 13-inch (M4)
-simulator running iPadOS 27.2. The exact steps are in the Notes field. The
+recording shows version 1.1.6, a Release build of the same source code as this
+submission, from a fresh install in the iPad Air 13-inch (M4) simulator running
+iPadOS 27.2. The exact steps are in the Notes field. The
 only device setting required is "Allow Apps to Request to Track" in Settings >
 Privacy & Security > Tracking.
 

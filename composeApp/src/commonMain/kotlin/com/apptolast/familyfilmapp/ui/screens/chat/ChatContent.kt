@@ -67,6 +67,7 @@ import com.apptolast.familyfilmapp.ui.theme.FamilyFilmAppTheme
 import familyfilmkmp.composeapp.generated.resources.Res
 import familyfilmkmp.composeapp.generated.resources.chat_empty_state_subtitle
 import familyfilmkmp.composeapp.generated.resources.chat_empty_state_title
+import familyfilmkmp.composeapp.generated.resources.chat_error_app_verification
 import familyfilmkmp.composeapp.generated.resources.chat_error_generic
 import familyfilmkmp.composeapp.generated.resources.chat_error_network
 import familyfilmkmp.composeapp.generated.resources.chat_error_quota_exceeded
@@ -98,6 +99,7 @@ fun ChatContent(
     val snackbarHostState = remember { SnackbarHostState() }
     val errorGeneric = stringResource(Res.string.chat_error_generic)
     val errorNetwork = stringResource(Res.string.chat_error_network)
+    val errorAppVerification = stringResource(Res.string.chat_error_app_verification)
     val errorQuota = stringResource(Res.string.chat_error_quota_exceeded)
     val errorPaywall = stringResource(Res.string.chat_paywall_error)
     val currentOnErrorDismiss by rememberUpdatedState(onErrorDismiss)
@@ -107,6 +109,7 @@ fun ChatContent(
             ChatError.QUOTA_EXCEEDED -> errorQuota
             ChatError.GENERIC -> errorGeneric
             ChatError.NETWORK -> errorNetwork
+            ChatError.APP_VERIFICATION -> errorAppVerification
             ChatError.PAYWALL_PURCHASE_FAILED -> errorPaywall
             null -> null
         }

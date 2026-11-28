@@ -248,6 +248,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    // Firebase SDK enums touch android.util stubs in static initializers; let them return defaults on the JVM.
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 room {

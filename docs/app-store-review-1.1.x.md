@@ -527,9 +527,13 @@ Alberto Hidalgo
 ## Lo que tienes que hacer tú
 
 ### 1. Vídeo del flujo ATT (sin dispositivo físico)
-No hay iPhone ni iPad físico disponible. Se adjunta una grabación del **simulador de iPad con iPadOS 26.x**, desde una instalación limpia de la build 1.1.6, y se explica con transparencia en las Notes y en la respuesta. Apple pidió un dispositivo físico, así que **puede volver a pedirlo**. Si lo hace, la siguiente opción es el Plan B.
+No hay iPhone ni iPad físico disponible. Se adjunta una grabación del **simulador iPad Air 13" (M4) con iPadOS 27.2**, desde una instalación limpia de la build 1.1.6 (configuración Release), y se explica con transparencia en las Notes y en la respuesta. Apple pidió un dispositivo físico, así que **puede volver a pedirlo**. Si lo hace, la siguiente opción es el Plan B.
 
-Para grabar: simulador iPad Air 11" (M3) ▸ instalar la build ▸ `xcrun simctl io booted recordVideo att.mov` ▸ abrir la app ▸ aviso ATT ▸ aviso de notificaciones ▸ Home. Antes de grabar, comprueba que en el simulador está activado Ajustes ▸ Privacidad y seguridad ▸ Seguimiento ▸ "Permitir que las apps soliciten seguimiento".
+**Vídeo listo:** `~/Desktop/Fliksy-1.1.6-ATT-iPadAir13-iPadOS27.2.mov` (40 s): instalación limpia → arranque → login → aviso ATT → "Allow" → la app continúa.
+
+**Pendiente:** en el simulador, el aviso de notificaciones no apareció después del ATT en ninguna variante (con o sin espera, con o sin firma). No se ha podido determinar si ocurre también en un dispositivo. Comprobarlo en cuanto haya uno (o mirar `notifications_authorized` en Crashlytics con los primeros usuarios de iOS).
+
+Cómo se grabó (reproducible): desinstalar la app del simulador ▸ grabar con `simctl io <udid> recordVideo` ▸ ejecutar el test de UI `TrackingRequestRecordingUITests` (lanza la app y pulsa "Allow" en el aviso ATT y en el de notificaciones) ▸ recortar el arranque del test runner. En el simulador debe estar activado Ajustes ▸ Privacidad y seguridad ▸ Seguimiento ▸ "Permitir que las apps soliciten seguimiento".
 
 ### 2. App Store Connect
 - [ ] **Versión**: renombra la 1.1.5 rechazada a **1.1.6** (Distribution ▸ versión ▸ campo de versión) o crea la 1.1.6. El tag `v1.1.6` genera el binario 1.1.6.
@@ -558,9 +562,8 @@ How to see the request:
    install this build. iOS shows the ATT request only once per installation,
    so an existing install will not show it again.
 3. Open the app. The ATT request appears about one second after the first
-   screen, before the notification request and before the advertising SDK
-   starts. No data that could be used for tracking is collected before the
-   user answers.
+   screen, before the advertising SDK starts. No data that could be used for
+   tracking is collected before the user answers.
 
 What changed in 1.1.6: the request now waits until the app is fully active
 and its first screen is on display, and it is retried automatically if iOS
@@ -569,7 +572,7 @@ on iPad. The purpose string now describes the actual use (personalised ads).
 
 Recording: we are an independent developer and do not have access to a
 physical iPhone or iPad. The attached recording shows this exact build, from a
-fresh install, in the iPad Air 11-inch (M3) simulator running iPadOS 26.
+fresh install, in the iPad Air 13-inch (M4) simulator running iPadOS 27.2.
 
 IN-APP PURCHASES
 Chat Premium (auto-renewable subscription):
@@ -597,8 +600,7 @@ and we have tried to make this submission just as easy to verify.
 
 App Tracking Transparency
 The ATT request has been in the app since build 1.1.4. It is shown on a fresh
-install, before the notification request and before any data that could be
-used for tracking is collected.
+install, before any data that could be used for tracking is collected.
 
 Two things may explain why it was not visible on iPadOS 26.6:
 
@@ -617,8 +619,8 @@ We have also updated the purpose string so it describes the actual use
 
 About the recording: we are an independent developer and do not own a
 physical iPhone or iPad, so we cannot provide a device recording. The attached
-recording shows this exact build from a fresh install in the iPad Air 11-inch
-(M3) simulator running iPadOS 26. The exact steps are in the Notes field. The
+recording shows this build from a fresh install in the iPad Air 13-inch (M4)
+simulator running iPadOS 27.2. The exact steps are in the Notes field. The
 only device setting required is "Allow Apps to Request to Track" in Settings >
 Privacy & Security > Tracking.
 

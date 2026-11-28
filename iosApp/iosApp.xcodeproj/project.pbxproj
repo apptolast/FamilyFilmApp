@@ -25,6 +25,7 @@
 		7F16642A2FB68280008738A4 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 7F1664292FB68280008738A4 /* RevenueCat */; };
 		7F16642F2FB682AD008738A4 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 7F16642E2FB682AD008738A4 /* GoogleSignIn */; };
 		8A96D648FA29D954B202A24F /* ScreenshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0BCCEB09586594EE75B21D4 /* ScreenshotUITests.swift */; };
+		CF74FF0BE2118C5F229E0235 /* TrackingRequestRecordingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5521B6FA59F56280D968B600 /* TrackingRequestRecordingUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,6 +44,7 @@
 		4C9F5563D7B086E6CE05E88F /* Fliksy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Fliksy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		63F617D59BE92DD9FC053835 /* SnapshotHelper.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SnapshotHelper.swift; sourceTree = "<group>"; };
 		D0BCCEB09586594EE75B21D4 /* ScreenshotUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenshotUITests.swift; sourceTree = "<group>"; };
+		5521B6FA59F56280D968B600 /* TrackingRequestRecordingUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrackingRequestRecordingUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -154,6 +156,7 @@
 			children = (
 				63F617D59BE92DD9FC053835 /* SnapshotHelper.swift */,
 				D0BCCEB09586594EE75B21D4 /* ScreenshotUITests.swift */,
+				5521B6FA59F56280D968B600 /* TrackingRequestRecordingUITests.swift */,
 			);
 			path = iosAppUITests;
 			sourceTree = SOURCE_ROOT;
@@ -313,6 +316,7 @@
 			files = (
 				2FE0CF1ACEFDA85FBA97C261 /* SnapshotHelper.swift in Sources */,
 				8A96D648FA29D954B202A24F /* ScreenshotUITests.swift in Sources */,
+				CF74FF0BE2118C5F229E0235 /* TrackingRequestRecordingUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -379,9 +379,9 @@ Initialization: each platform calls `initKoin()` exactly once.
 - **`.github/workflows/build.yml`** — PR + push to `develop`. Three parallel jobs:
   - `ktlint` (Ubuntu)
   - `android-build`: `:composeApp:assembleDebug :composeApp:testDebugUnitTest`
-  - `ios-build` (macOS-14): pre-links KMP framework + `xcodebuild -sdk iphonesimulator`
+  - `ios-build` (`xcode-27` image): pre-links KMP framework + `xcodebuild -sdk iphonesimulator`
 - **`.github/workflows/deploy-android.yml`** — `v*` tag triggered. Decodes keystore + Play service account + google-services.json, renders `local.properties`, runs `bundle exec fastlane android release_from_tag` from `composeApp/`. Uploads to Production track as DRAFT.
-- **`.github/workflows/deploy-ios.yml`** — `v*` tag triggered, macOS-14. Pulls signing artifacts via `match` (read-only), `bundle exec fastlane ios release_from_tag` from `iosApp/`. Uploads to App Store Connect as DRAFT.
+- **`.github/workflows/deploy-ios.yml`** — `v*` tag triggered, `xcode-27` image (App Store uploads need the iOS 27 SDK from April 2027). Pulls signing artifacts via `match` (read-only), `bundle exec fastlane ios release_from_tag` from `iosApp/`. Uploads to App Store Connect as DRAFT.
 
 ### Secrets
 

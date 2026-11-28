@@ -118,16 +118,20 @@ fun ChatContent(
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            state.quota?.let {
-                QuotaBanner(
-                    quota = it,
-                    effectivePremium = state.effectivePremium,
-                    effectiveLimit = state.effectiveLimit,
-                    effectiveRemaining = state.effectiveRemaining,
-                    effectiveIsExceeded = state.effectiveIsExceeded,
-                    onUpgradeClick = onUpgradeClick,
-                )
-            }
+            // Always rendered: the Firestore quota doc only exists after the first message,
+            // so a brand-new account would otherwise have no visible entry point to Chat Premium.
+            QuotaBanner(
+                quota = state.quota ?: ChatQuota(
+                    count = 0,
+                    limit = state.effectiveLimit,
+                    isPremium = state.effectivePremium,
+                ),
+                effectivePremium = state.effectivePremium,
+                effectiveLimit = state.effectiveLimit,
+                effectiveRemaining = state.effectiveRemaining,
+                effectiveIsExceeded = state.effectiveIsExceeded,
+                onUpgradeClick = onUpgradeClick,
+            )
             Box(
                 modifier = Modifier
                     .weight(1f)

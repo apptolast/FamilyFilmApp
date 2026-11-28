@@ -88,8 +88,7 @@ final class PushNotificationCoordinator: NSObject, UNUserNotificationCenterDeleg
 
             DispatchQueue.main.async {
                 application.registerForRemoteNotifications()
-                // The notification dialog has now been dismissed, so the next system
-                // alert (ATT) can be presented without colliding with it.
+                // The notification dialog is dismissed, so the UMP form can be presented next.
                 onAuthorizationFinished()
             }
         }
@@ -137,16 +136,17 @@ final class PushNotificationCoordinator: NSObject, UNUserNotificationCenterDeleg
     }
 }
 
-/// Orchestrates the privacy/consent chain once the app is foreground-active.
+/// Orchestrates the privacy/consent chain: ATT → notifications → UMP → AdMob.
 ///
-/// App Tracking Transparency MUST be requested while the app is `.active` and on the main
-/// thread; otherwise iOS presents nothing and returns `.notDetermined` (the recurring
-/// "ATT prompt not found" rejection). We therefore request ATT FIRST — before the
-/// notification prompt, the UMP form, AdMob and any tracking — decoupled from any network
-/// round-trip, and only when the status is still undetermined. The rest of the chain runs
-/// in its completion.
+/// iOS only presents the ATT alert while UIKit reports `applicationState == .active`; otherwise it
+/// silently returns `.notDetermined`. SwiftUI's `scenePhase` can turn `.active` before UIKit does
+/// and before the first Compose frame is on screen, which is how the prompt went missing on the
+/// reviewer's iPad. So the request waits for UIKit activation plus a settle delay, and a
+/// `.notDetermined` result is treated as "never presented" and retried.
 final class AppBootstrap {
     static let shared = AppBootstrap()
+
+    private static let trackingAttemptDelays: [Duration] = [.milliseconds(800), .milliseconds(1500), .seconds(3), .seconds(5)]
 
     private var hasRun = false
 
@@ -165,34 +165,43 @@ final class AppBootstrap {
         if args.contains("-FFADemoMode") || args.contains("FFA_DEMO_MODE") {
             return
         }
-        requestTrackingThenContinue()
+        Task { @MainActor in
+            let status = await self.resolveTrackingAuthorization()
+            AppDiagnostics.set(Int(status.rawValue), forKey: "att_status")
+            AppDiagnostics.log("ATT resolved status=\(status.rawValue)")
+            self.applyTrackingConsent(authorized: status == .authorized)
+            self.continueAfterTracking()
+        }
     }
 
     @MainActor
-    private func requestTrackingThenContinue() {
-        guard #available(iOS 14, *) else {
-            continueAfterTracking()
-            return
-        }
-
-        let status = ATTrackingManager.trackingAuthorizationStatus
-        guard status == .notDetermined else {
-            AppDiagnostics.set(status.rawValue, forKey: "att_status")
-            applyTrackingConsent(authorized: status == .authorized)
-            continueAfterTracking()
-            return
-        }
-
-        // Defer one run loop so the window is fully active before the prompt is presented.
-        DispatchQueue.main.async {
-            ATTrackingManager.requestTrackingAuthorization { newStatus in
-                AppDiagnostics.set(newStatus.rawValue, forKey: "att_status")
-                AppDiagnostics.log("ATT authorization resolved status=\(newStatus.rawValue)")
-                DispatchQueue.main.async {
-                    self.applyTrackingConsent(authorized: newStatus == .authorized)
-                    self.continueAfterTracking()
-                }
+    private func resolveTrackingAuthorization() async -> ATTrackingManager.AuthorizationStatus {
+        for (attempt, delay) in Self.trackingAttemptDelays.enumerated() {
+            guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else {
+                break
             }
+            try? await Task.sleep(for: delay)
+            await waitUntilApplicationIsActive()
+            let status = await withCheckedContinuation { continuation in
+                ATTrackingManager.requestTrackingAuthorization { continuation.resume(returning: $0) }
+            }
+            if status != .notDetermined {
+                return status
+            }
+            AppDiagnostics.log("ATT request not presented by iOS (attempt \(attempt + 1)); retrying")
+        }
+        // Still undetermined here means iOS never showed the alert; tracking stays off and the
+        // request is made again on the next launch.
+        return ATTrackingManager.trackingAuthorizationStatus
+    }
+
+    @MainActor
+    private func waitUntilApplicationIsActive() async {
+        guard UIApplication.shared.applicationState != .active else {
+            return
+        }
+        for await _ in NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification) {
+            return
         }
     }
 
@@ -209,8 +218,7 @@ final class AppBootstrap {
 
     @MainActor
     private func continueAfterTracking() {
-        // Notification permission is requested next; its dialog can no longer collide with
-        // the already-resolved ATT prompt. Then UMP consent, then AdMob.
+        // ATT is resolved, so the notification dialog can no longer collide with it.
         PushNotificationCoordinator.shared.configure {
             let rootVC = UIApplication.shared.connectedScenes
                 .compactMap {

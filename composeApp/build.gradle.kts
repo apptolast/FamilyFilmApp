@@ -169,6 +169,8 @@ kotlin {
         androidUnitTest.dependencies {
             implementation(libs.junit)
             implementation(libs.kotlin.testJunit)
+            // GitLive's decoder, to test Firestore DTOs against native values.
+            implementation(libs.firebase.gitlive.common.internal)
         }
 
         androidInstrumentedTest.dependencies {
@@ -190,8 +192,8 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // Release builds via Fastlane override these with -PappVersionCode/-PappVersionName.
-        versionCode = (project.findProperty("appVersionCode") as String?)?.toInt() ?: 36
-        versionName = (project.findProperty("appVersionName") as String?) ?: "1.1.5"
+        versionCode = (project.findProperty("appVersionCode") as String?)?.toInt() ?: 37
+        versionName = (project.findProperty("appVersionName") as String?) ?: "1.1.6"
 
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

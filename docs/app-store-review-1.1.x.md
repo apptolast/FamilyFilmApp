@@ -526,23 +526,22 @@ Alberto Hidalgo
 
 ## Lo que tienes que hacer tú
 
-### 1. Vídeo en un dispositivo FÍSICO (imprescindible si mantienes ATT)
-Apple lo pide expresamente y el vídeo del simulador ya no vale. No hace falta que el dispositivo sea tuyo: vale un iPhone o iPad prestado con la build instalada por **TestFlight** (añade esa persona como tester interno o externo).
-1. En el dispositivo: Ajustes ▸ Privacidad y seguridad ▸ Seguimiento ▸ activa **"Permitir que las apps soliciten seguimiento"**. Si está gris, esa cuenta de Apple no permite seguimiento (menores o cuentas gestionadas): usa otro dispositivo.
-2. Borra Fliksy si estaba instalada. Instala la 1.1.6 desde TestFlight.
-3. Centro de control ▸ Grabación de pantalla ▸ abre Fliksy. Debe verse, **sin cortes**: arranque → aviso ATT (≈1 s después de aparecer la primera pantalla) → pulsa una opción → aviso de notificaciones → la app.
-4. Sube el .mov en **App Review Information ▸ Attachment** y nómbralo en las Notes.
+### 1. Vídeo del flujo ATT (sin dispositivo físico)
+No hay iPhone ni iPad físico disponible. Se adjunta una grabación del **simulador de iPad con iPadOS 26.x**, desde una instalación limpia de la build 1.1.6, y se explica con transparencia en las Notes y en la respuesta. Apple pidió un dispositivo físico, así que **puede volver a pedirlo**. Si lo hace, la siguiente opción es el Plan B.
+
+Para grabar: simulador iPad Air 11" (M3) ▸ instalar la build ▸ `xcrun simctl io booted recordVideo att.mov` ▸ abrir la app ▸ aviso ATT ▸ aviso de notificaciones ▸ Home. Antes de grabar, comprueba que en el simulador está activado Ajustes ▸ Privacidad y seguridad ▸ Seguimiento ▸ "Permitir que las apps soliciten seguimiento".
 
 ### 2. App Store Connect
-- [ ] **Versión**: la 1.1.5 rechazada se puede renombrar a **1.1.6** (Distribution ▸ versión ▸ campo de versión) o crear la 1.1.6. El tag `v1.1.6` genera el binario 1.1.6.
+- [ ] **Versión**: renombra la 1.1.5 rechazada a **1.1.6** (Distribution ▸ versión ▸ campo de versión) o crea la 1.1.6. El tag `v1.1.6` genera el binario 1.1.6.
 - [ ] **Build**: selecciona la build 1.1.6 que sube el workflow `deploy-ios.yml`.
 - [ ] **In-App Purchases and Subscriptions**: confirma que *Chat Premium* y *Remove Ads* siguen adjuntos a la versión.
-- [ ] **App Privacy**: debe seguir declarando tracking (Identifiers ▸ Device ID ▸ "Used to Track You"), coherente con el ATT.
+- [ ] **App Privacy**: debe seguir declarando tracking (Identifiers ▸ Device ID ▸ "Used to Track You"), coherente con el ATT. Revisa también que ya no se declare nada que solo recogían los SDKs eliminados (Performance, In-App Messaging).
 - [ ] **Sign-In Information**: la cuenta demo entra.
-- [ ] **Notes**: BLOQUE 1 de abajo. **Reply** en Resolution Center: BLOQUE 2.
+- [ ] **Attachment**: el vídeo del simulador.
+- [ ] **Notes**: BLOQUE 1. **Reply** en Resolution Center: BLOQUE 2. Rellena `[FECHA]` con el día de la cita con Melissa.
 
-### Plan B (si vuelven a rechazar por ATT o no consigues un dispositivo)
-Quitar ATT del binario (`AppBootstrap`, `NSUserTrackingUsageDescription`, `InfoPlist.xcstrings`) y en App Privacy marcar que **no** hay tracking. AdMob sigue sirviendo anuncios, no personalizados. Es la otra vía que Apple ofrece en su propio mensaje y elimina este motivo de rechazo.
+### Plan B (si vuelven a pedir un dispositivo físico)
+Quitar ATT del binario (`AppBootstrap`, `NSUserTrackingUsageDescription`, `InfoPlist.xcstrings`) y en App Privacy marcar que **no** hay tracking. AdMob sigue sirviendo anuncios, no personalizados. Es la otra vía que Apple ofrece en su propio mensaje y elimina este motivo de rechazo y la necesidad del vídeo.
 
 ---
 
@@ -551,28 +550,28 @@ Quitar ATT del binario (`AppBootstrap`, `NSUserTrackingUsageDescription`, `InfoP
 ```
 Demo account: use the credentials in the Sign-In Information fields above.
 
-WHAT CHANGED IN 1.1.6
-- App Tracking Transparency: the request now waits until the app is fully
-  active and its first screen is on display, and it is retried automatically
-  if iOS does not present it. This fixes the case where the request did not
-  appear on iPad.
-- The ATT purpose string now describes the actual use (personalised ads) and
-  is localised in English and Spanish.
-- The Chat tab now always shows a "Subscribe" button at the top of the screen.
-
 APP TRACKING TRANSPARENCY (Guideline 2.1)
-- Where: the ATT permission request is the first thing shown after a fresh
-  install, about one second after the first screen appears. It is shown before
-  the notification permission request and before the advertising SDK starts,
-  so no data that could be used for tracking is collected before the user
-  answers.
-- Before testing: Settings > Privacy & Security > Tracking > "Allow Apps to
-  Request to Track" must be ON. If Fliksy was installed before, please delete
-  and reinstall it, because iOS shows the request only once per installation.
-- The attached screen recording was captured on a physical device from a fresh
-  install: launch, ATT request, notification request, then the app.
+How to see the request:
+1. Make sure Settings > Privacy & Security > Tracking > "Allow Apps to Request
+   to Track" is ON. If it is off, iOS does not show the request to any app.
+2. If Fliksy was installed during a previous review, please delete it and
+   install this build. iOS shows the ATT request only once per installation,
+   so an existing install will not show it again.
+3. Open the app. The ATT request appears about one second after the first
+   screen, before the notification request and before the advertising SDK
+   starts. No data that could be used for tracking is collected before the
+   user answers.
 
-HOW TO FIND THE IN-APP PURCHASES
+What changed in 1.1.6: the request now waits until the app is fully active
+and its first screen is on display, and it is retried automatically if iOS
+does not present it. This addresses the case where the request did not appear
+on iPad. The purpose string now describes the actual use (personalised ads).
+
+Recording: we are an independent developer and do not have access to a
+physical iPhone or iPad. The attached recording shows this exact build, from a
+fresh install, in the iPad Air 11-inch (M3) simulator running iPadOS 26.
+
+IN-APP PURCHASES
 Chat Premium (auto-renewable subscription):
 - Chat tab (bottom bar) > "Subscribe" button at the top of the screen, or
 - Home > profile avatar (top-right corner) > "Subscription" section >
@@ -592,27 +591,45 @@ Thank you for the review.
 ```
 Hello,
 
-Thank you for the review. We found why the App Tracking Transparency request
-could not be located on iPad, and build 1.1.6 fixes it.
+Thank you for reviewing Fliksy again, and for the App Review appointment with
+Melissa on [FECHA]. That call helped us resolve the previous issue quickly,
+and we have tried to make this submission just as easy to verify.
 
-The request was made as soon as the app reported itself active. On iPad that
-can happen a moment before the app is fully active and its first screen is
-visible, and in that window iOS does not present the request. Build 1.1.6
-waits until the app is fully active and the first screen is on display, and
-retries automatically if iOS does not present the request. The request is
-still the first thing shown on a fresh install, before the notification
-request and before any data that could be used for tracking is collected.
+App Tracking Transparency
+The ATT request has been in the app since build 1.1.4. It is shown on a fresh
+install, before the notification request and before any data that could be
+used for tracking is collected.
 
-We have also updated the purpose string so it states the actual use
+Two things may explain why it was not visible on iPadOS 26.6:
+
+1. Build 1.1.5 was also reviewed on 30 July on the same iPad model. iOS shows
+   the ATT request only once per installation, so if that installation was
+   reused, the request had already been answered and would not appear again.
+   Deleting the app and installing it fresh shows it.
+
+2. On iPad, the app could ask for permission a moment before it was fully
+   active, and in that window iOS does not present the request. Build 1.1.6
+   waits until the app is fully active with its first screen on display, and
+   retries automatically if iOS does not present the request.
+
+We have also updated the purpose string so it describes the actual use
 (personalised ads), in English and Spanish.
 
-A screen recording captured on a physical device from a fresh install is
-attached, and it is also in the Notes field of App Review Information. Please
-make sure "Allow Apps to Request to Track" is enabled in Settings > Privacy &
-Security > Tracking on the review device, and that the app is freshly
-installed, since iOS shows the request only once per installation.
+About the recording: we are an independent developer and do not own a
+physical iPhone or iPad, so we cannot provide a device recording. The attached
+recording shows this exact build from a fresh install in the iPad Air 11-inch
+(M3) simulator running iPadOS 26. The exact steps are in the Notes field. The
+only device setting required is "Allow Apps to Request to Track" in Settings >
+Privacy & Security > Tracking.
 
-Thank you for your time.
+We have been working through review since June, and every point raised along
+the way has been addressed: content rights, the subscription paywall, the
+location of the In-App Purchases and now ATT on iPad. We would be very
+grateful if you could verify the request on a fresh install. If anything else
+is needed for approval, please tell us exactly what and we will change it
+straight away.
+
+Thank you for your time and patience.
 
 Best regards,
 Alberto Hidalgo

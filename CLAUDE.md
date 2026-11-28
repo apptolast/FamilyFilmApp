@@ -10,24 +10,24 @@ FamilyFilmApp is a Kotlin Multiplatform (KMP) application — Android + iOS — 
 
 | Concern | Choice |
 |---------|--------|
-| Language | Kotlin 2.3.21 multiplatform |
-| UI | Compose Multiplatform 1.10.3 (Android + iOS) |
+| Language | Kotlin 2.4.21 multiplatform |
+| UI | Compose Multiplatform 1.12.2 (Android + iOS) |
 | Architecture | Clean Architecture + MVVM |
-| DI | Koin BOM 4.2.1 (`koin-core`, `koin-compose`, `koin-compose-viewmodel`) |
-| HTTP | Ktor Client 3.4.3 (OkHttp on Android, Darwin on iOS) |
-| Persistence | Room KMP 2.8.4 + `androidx.sqlite:sqlite-bundled` 2.6.2 |
+| DI | Koin BOM 4.2.2 (`koin-core`, `koin-compose`, `koin-compose-viewmodel`) |
+| HTTP | Ktor Client 3.6.2 (OkHttp on Android, Darwin on iOS) |
+| Persistence | Room KMP 2.8.5 + `androidx.sqlite:sqlite-bundled` 2.7.1 |
 | Prefs | `multiplatform-settings` 1.3.0 (SharedPreferences / NSUserDefaults) |
-| Navigation | Jetpack Navigation Compose Multiplatform 2.9.x, `@Serializable` routes |
-| Firebase | GitLive 2.4.0 (Auth, Firestore, Functions, Analytics, Crashlytics) in commonMain |
+| Navigation | Jetpack Navigation Compose Multiplatform 2.10.x, `@Serializable` routes |
+| Firebase | GitLive 2.8.0 (Auth, Firestore, Functions, Analytics, Crashlytics, Storage) in commonMain |
 | App Check | Native via `expect`/`actual` — PlayIntegrity on Android, AppAttest on iOS |
-| Images | Coil 3.4 multiplatform + ktor3 network engine |
-| Build secrets | BuildKonfig (`com.github.gmazzo.buildconfig` 6.0.9) — single source: `local.properties` |
-| AdMob (Android) | `play-services-ads` 25.2.0, native ads + adaptive banner + app open |
-| Subscriptions | RevenueCat 10.5.0 (Android), SPM `RevenueCat` (iOS, scaffold) |
-| Tests | `kotlin-test` + Mokkery 3.3 in commonTest |
+| Images | Coil 3.6 multiplatform + ktor3 network engine |
+| Build secrets | BuildKonfig (`com.github.gmazzo.buildconfig` 6.1.2) — single source: `local.properties` |
+| AdMob (Android) | `play-services-ads` 25.5.0, native ads + adaptive banner + app open |
+| Subscriptions | RevenueCat 11.5.0 (Android, Play Billing 9), SPM `RevenueCat` 5.x (iOS) |
+| Tests | `kotlin-test` + Mokkery 3.6 in commonTest |
 | iOS native deps | Swift Package Manager — no CocoaPods |
 | Deployment | Fastlane + GitHub Actions (tag-driven) |
-| AGP | 8.13.2 (JDK 17 required) |
+| AGP | 9.5.3 (Gradle 9.9.3, JDK 17+) |
 
 ## Important Guidelines for Claude Code
 
@@ -297,7 +297,7 @@ Initialization: each platform calls `initKoin()` exactly once.
 
 ## Testing
 
-- **Unit tests**: `composeApp/src/commonTest/` — Mokkery 3.3 for mocking, `kotlin-test` for assertions, `kotlinx-coroutines-test` + `Dispatchers.setMain()` instead of the old `MainDispatcherRule`. Example: `HomeViewModelTest.kt`.
+- **Unit tests**: `composeApp/src/commonTest/` — Mokkery 3.6 for mocking, `kotlin-test` for assertions, `kotlinx-coroutines-test` + `Dispatchers.setMain()` instead of the old `MainDispatcherRule`. Example: `HomeViewModelTest.kt`.
 - **Instrumented tests**: `composeApp/src/androidInstrumentedTest/` — Compose UI tests with Koin test modules instead of Hilt
 - **Test runner**: standard `AndroidJUnitRunner` (no more `CustomHiltTestRunner`)
 
@@ -435,14 +435,14 @@ Local secrets: copy `.env.example` to `.env` in each fastlane directory. CI uses
 ### Build Configuration
 
 - **Min SDK**: 26 (Android 8.0)
-- **Target SDK**: 36
-- **Compile SDK**: 36
+- **Target SDK**: 37
+- **Compile SDK**: 37
 - **JVM target**: 17 (Android + JVM main)
 - **iOS deployment target**: 16.0
-- **AGP**: 8.13.2
-- **Kotlin**: 2.3.21
-- **Compose Multiplatform**: 1.10.3
-- **Gradle**: 8.10+ (JDK 17 required)
+- **AGP**: 9.5.3
+- **Kotlin**: 2.4.21
+- **Compose Multiplatform**: 1.12.2
+- **Gradle**: 9.9.3 (JDK 17+)
 
 ### ProGuard
 

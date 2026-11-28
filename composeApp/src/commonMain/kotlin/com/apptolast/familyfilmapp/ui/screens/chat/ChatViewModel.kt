@@ -4,6 +4,7 @@ package com.apptolast.familyfilmapp.ui.screens.chat
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.apptolast.familyfilmapp.ai.ChatFailureReason
 import com.apptolast.familyfilmapp.ai.ChatStreamEvent
 import com.apptolast.familyfilmapp.ai.GeminiChatService
 import com.apptolast.familyfilmapp.analytics.AnalyticsEvents
@@ -134,20 +135,16 @@ class ChatViewModel(
 
                     is ChatStreamEvent.Failed -> {
                         crashReporter.recordException(event.error)
-                        // commonMain has no java.io.IOException — class-name heuristic instead.
-                        val isNetwork = event.error::class.simpleName
-                            ?.contains("IO", ignoreCase = true) == true ||
-                            event.error::class.simpleName
-                                ?.contains("Network", ignoreCase = true) == true
-                        val errorType = if (isNetwork) ChatError.NETWORK else ChatError.GENERIC
+                        val (errorType, analyticsErrorType) = when (event.reason) {
+                            ChatFailureReason.NETWORK -> ChatError.NETWORK to AnalyticsEvents.ErrorType.NETWORK
+                            ChatFailureReason.APP_VERIFICATION ->
+                                ChatError.APP_VERIFICATION to AnalyticsEvents.ErrorType.APP_VERIFICATION
+                            ChatFailureReason.GENERIC -> ChatError.GENERIC to AnalyticsEvents.ErrorType.GENERIC
+                        }
                         analyticsTracker.logEvent(
                             AnalyticsEvents.CHAT_STREAM_FAILED,
                             mapOf(
-                                AnalyticsEvents.Param.ERROR_TYPE to if (errorType == ChatError.NETWORK) {
-                                    AnalyticsEvents.ErrorType.NETWORK
-                                } else {
-                                    AnalyticsEvents.ErrorType.GENERIC
-                                },
+                                AnalyticsEvents.Param.ERROR_TYPE to analyticsErrorType,
                                 AnalyticsEvents.Param.IS_PREMIUM to isPremium,
                             ),
                         )

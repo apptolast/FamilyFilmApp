@@ -39,6 +39,7 @@ import * as admin from "firebase-admin";
 import {GoogleGenAI} from "@google/genai";
 
 const MODEL_NAME = "gemini-2.5-flash";
+const VERTEX_LOCATION = "europe-west2";
 const FREE_LIMIT = 5;
 const PREMIUM_LIMIT = 50;
 const HISTORY_WINDOW = 20;
@@ -71,7 +72,6 @@ interface ChatCompleteResponse {
 export const chatComplete = functions
   .region("europe-west2")
   .runWith({
-    secrets: ["GEMINI_API_KEY"],
     enforceAppCheck: true,
   })
   .https.onCall(
@@ -132,12 +132,13 @@ export const chatComplete = functions
         return next;
       });
 
-      // 4. Call Gemini server-side.
-      const apiKey = process.env.GEMINI_API_KEY;
-      if (!apiKey) {
-        throw new functions.https.HttpsError("internal", "GEMINI_API_KEY_NOT_CONFIGURED");
-      }
-      const genAi = new GoogleGenAI({apiKey});
+      // 4. Call Gemini server-side through Vertex AI, authenticated with the function's
+      // service account (ADC). No API key exists, so none can leak or be replayed.
+      const genAi = new GoogleGenAI({
+        vertexai: true,
+        project: process.env.GCLOUD_PROJECT ?? admin.app().options.projectId,
+        location: VERTEX_LOCATION,
+      });
       const systemInstruction = buildSystemInstruction(languageTag, includeAdult);
 
       // Build Gemini contents: [...history, currentPrompt]. Map "assistant" -> "model".
@@ -156,6 +157,9 @@ export const chatComplete = functions
           contents,
           config: {
             systemInstruction,
+            // Thinking off: it was ~69% of the billed output tokens and adds nothing to
+            // a film recommendation answer.
+            thinkingConfig: {thinkingBudget: 0},
           },
         });
         replyText = result.text ?? "";

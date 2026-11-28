@@ -340,3 +340,297 @@ will change it right away.
 Thank you for your time,
 Alberto Hidalgo
 ```
+
+---
+
+# RONDA 3 — Rechazo del 30/07/2026 (Guideline 2.1(b)) → responder SIN nueva build
+
+> Build revisada: **1.1.5 (10)** · Submission ID `dae9a9d1-71b1-4f23-bbdd-70506cc4e957` · Revisada el 30/07/2026 en **iPad Air 11-inch (M3)**.
+> Apple: *"we cannot locate the In-App Purchases, such as Chat Premium Monthly and Chat Premium, within the app at this time … please reply to this message providing the steps for locating the In-App Purchases in the app."*
+
+## Naturaleza del rechazo
+
+Es **"Information Needed"**, no un defecto declarado del binario: piden **instrucciones de navegación**. Se responde en Resolution Center; **no hace falta subir build nueva**, y subirla reiniciaría la cola de revisión. Recomendación: **responder y esperar**.
+
+## Dato objetivo a nuestro favor
+
+En la revisión del **06/07/2026** (build 1.1.4) el único motivo de rechazo fue 5.2.1: **2.1(b) no se planteó**, es decir, el revisor sí localizó las compras. Entre 1.1.4 y 1.1.5 el único cambio fue **eliminar las 12 imágenes de fondo del login**: ni una línea del flujo de compra, ni los identificadores de producto, ni el paywall. Se puede señalar con datos y sin tono defensivo.
+
+## Causa probable: descubribilidad
+
+| Punto de entrada | Estado en 1.1.5 | Problema |
+|---|---|---|
+| Perfil ▸ sección "Subscription" | Presente y siempre visible | Perfil **no es una pestaña**: se llega tocando el **avatar de la esquina superior derecha de Home**. Un revisor que solo recorra la barra inferior (Home / Discover / Chat / Groups) no lo encuentra. |
+| Chat ▸ botón "Subscribe" del banner de cuota | **Oculto en cuenta nueva** | El banner sólo se pintaba si existía `users/{uid}/chat_usage/{YYYY-MM}` en Firestore, y ese documento **no existe hasta enviar el primer mensaje**. Con la cuenta del revisor, recién creada, el botón no aparecía. |
+
+Es decir: en una cuenta nueva el **único** camino a la suscripción estaba detrás de un icono de avatar. Con `Purchases.configure()` correcto y la key `REVENUECAT_APPSTORE_SDK_KEY` presente en el entorno `release` de GitHub (verificado), el problema no es de SDK sino de dónde mirar.
+
+## Cambio de código (para 1.1.6, no bloquea esta respuesta)
+
+`ChatContent.kt`: el `QuotaBanner` se renderiza **siempre**, sintetizando `ChatQuota(count = 0, limit = effectiveLimit, isPremium = effectivePremium)` cuando Firestore aún no tiene documento. El botón **Subscribe** queda visible en la pestaña Chat desde el primer segundo. Verificado con `:composeApp:compileDebugKotlinAndroid` y `ktlintFormat`.
+
+## Chat operativo otra vez — y aplica a la build YA en revisión
+
+El chat llevaba caído desde el incidente de la API key de Gemini (ver `gemini-api-key-leak-2026-07.md`). Se ha migrado `chatComplete` a **Vertex AI con service account**. Como el arreglo es **de servidor**, la build **1.1.5 (10) que Apple tiene en revisión ya tiene el chat funcionando** sin tocar el binario. Importante: el revisor entra al Chat, funciona, y la suscripción que se le ofrece tiene sentido.
+
+## Pasos manuales antes de responder
+
+- [ ] **Probar el chat** en dispositivo/TestFlight: enviar un mensaje y confirmar respuesta (valida la migración a Vertex).
+- [ ] **App Store Connect ▸ versión 1.1.5 ▸ In-App Purchases and Subscriptions**: confirmar que *Chat Premium Monthly* y *Chat Premium* siguen adjuntos a esta versión.
+- [ ] Confirmar el estado de ambos productos: **Ready to Submit** / *Waiting for Review* (no *Missing Metadata* ni *Developer Action Needed*).
+- [ ] **Business ▸ Paid Apps Agreement**: activo (Apple lo menciona explícitamente).
+- [ ] **RevenueCat**: la offering usada debe contener los productos de App Store; el entitlement `chat_premium` mapeado; App Store Connect **In-App Purchase Key** / shared secret configurados (si falta, la compra en sandbox falla).
+- [ ] **Sign-In Information**: verificar que la cuenta demo entra. Perfil y Chat exigen login; sin sesión no hay forma de ver las compras.
+- [ ] Grabar un vídeo corto (simulador vale) recorriendo: login → avatar → Perfil → Subscription → Chat Premium → paywall con precio → y Chat → Subscribe. Adjuntarlo al Reply.
+
+---
+
+### 🟦 BLOQUE 1 — App Review Information ▸ **Notes** (reemplaza el texto actual)
+
+```
+Demo account: use the credentials in the Sign-In Information fields above.
+Sign-in is required to reach the Profile and Chat tabs, where the In-App
+Purchases live.
+
+HOW TO FIND THE IN-APP PURCHASES (step by step)
+
+Chat Premium (auto-renewable subscription) - path 1:
+1. Sign in with the demo account.
+2. On the Home screen, tap the round profile avatar in the TOP-RIGHT corner of
+   the navigation bar. (Profile is not a tab in the bottom bar - it opens from
+   this avatar.)
+3. Scroll down to the section titled "Subscription".
+4. Tap "Chat Premium - 50 questions/month".
+5. The paywall opens showing the subscription title, the billed amount, the
+   billing period, the auto-renewal terms, and links to the Privacy Policy and
+   the Terms of Use (Apple standard EULA). Tap "Subscribe" to purchase.
+
+Chat Premium - path 2:
+1. Open the "Chat" tab in the bottom bar.
+2. A banner at the top shows the monthly question quota with a "Subscribe"
+   button. Tapping it opens the same paywall.
+3. The paywall also appears automatically once the 5 free monthly questions
+   are used up.
+
+Remove Ads (non-consumable):
+1. Home > profile avatar (top-right) > "Subscription" section.
+2. Tap "Remove Ads".
+
+Restore Purchases:
+Home > profile avatar (top-right) > "Subscription" section >
+"Restore Purchases".
+
+App Tracking Transparency (Guideline 2.1): the attached recording shows a fresh
+install and the ATT prompt, which appears after the notification dialog is
+dismissed and before any tracking data is collected.
+
+Guideline 5.2.1: the 12 movie backdrop images that were bundled in the binary
+were removed in build 1.1.5. All titles, synopses and posters are fetched at
+runtime from The Movie Database (TMDB) through its official API, are used only
+to identify catalog entries, and the app displays TMDB attribution in-app. The
+app does not host, stream or reproduce any content and implies no affiliation
+with any studio.
+
+The app contains no graphic content. Thank you for the review.
+```
+
+---
+
+### 🟩 BLOQUE 2 — Resolution Center ▸ **Reply** al revisor
+
+```
+Hello,
+
+Thank you for continuing the review. Here are the exact steps to locate the
+In-App Purchases in build 1.1.5 (10).
+
+Please note that signing in is required first: both In-App Purchases live
+behind authentication, on the Profile and Chat screens. The demo credentials
+are in the Sign-In Information fields of App Review Information.
+
+Chat Premium (auto-renewable subscription) - path 1:
+1. Sign in with the demo account.
+2. On the Home screen, tap the round profile avatar in the TOP-RIGHT corner of
+   the navigation bar. Profile is not a tab in the bottom bar - it opens from
+   this avatar, which we suspect is why it may have been missed.
+3. Scroll to the section titled "Subscription".
+4. Tap "Chat Premium - 50 questions/month".
+5. The paywall opens with the subscription title, the billed amount, the
+   billing period, the auto-renewal terms and functional links to the Privacy
+   Policy and the Terms of Use (Apple standard EULA). "Subscribe" starts the
+   purchase.
+
+Chat Premium - path 2:
+1. Open the "Chat" tab in the bottom bar.
+2. The banner at the top of the screen shows the monthly question quota and a
+   "Subscribe" button that opens the same paywall. The paywall also appears
+   automatically once the 5 free monthly questions are used.
+
+Remove Ads (non-consumable):
+Home > profile avatar (top-right) > "Subscription" section > "Remove Ads".
+"Restore Purchases" is in that same section.
+
+A screen recording of both paths is attached, and the steps are also in the
+Notes field of App Review Information.
+
+For context, and only to help narrow this down: in the review of 6 July 2026
+(build 1.1.4) In-App Purchases were located and guideline 2.1(b) was not
+raised. The only change between 1.1.4 and 1.1.5 was the removal of the bundled
+sign-in background images requested under guideline 5.2.1 - no part of the
+purchase flow, the paywall or the product identifiers was modified. Both
+products, Chat Premium Monthly and Chat Premium, remain attached to this
+version and are configured with pricing, localized metadata and review
+screenshots.
+
+We have also confirmed that the Paid Apps Agreement is active and that both
+products are available in the sandbox environment. There is no storefront or
+device-based restriction on the In-App Purchases: they are offered identically
+on iPhone and iPad, in every storefront.
+
+To make this easier for anyone opening the app for the first time, the next
+build makes the "Subscribe" button permanently visible at the top of the Chat
+screen, so the subscription is reachable without leaving the bottom tab bar.
+
+Thank you for your time and patience with this review.
+
+Best regards,
+Alberto Hidalgo
+```
+
+---
+
+# RONDA 4 — Rechazo del 12/08/2026 (Guideline 2.1, ATT) → build 1.1.6
+
+> Build revisada: **1.1.5 (10)** (el mismo binario de la ronda 3) · Submission ID `dae9a9d1-71b1-4f23-bbdd-70506cc4e957` · Revisada en **iPad Air 11-inch (M3), iPadOS 26.6**.
+> Apple: *"we are unable to locate the App Tracking Transparency permission request when reviewed on iPadOS 26.6"*. Piden un **screen recording en un dispositivo físico**: instalación limpia → aparece ATT antes de recoger datos → flujo posterior. O bien, si la app no rastrea, dejar de declarar tracking en App Privacy.
+
+## Por qué no lo vieron
+
+| # | Causa | Evidencia |
+|---|-------|-----------|
+| 1 | El ATT se pedía al primer `scenePhase == .active` de SwiftUI más un solo ciclo del run loop. SwiftUI puede marcar `.active` antes que UIKit (`applicationState`) y antes de que se pinte el primer frame de Compose. En ese hueco iOS **no muestra nada y devuelve `.notDetermined`**, y el código no reintentaba hasta el siguiente arranque. | Documentación de Apple: *"Calls to the API only prompt when the application state is UIApplicationStateActive."* Mismo patrón documentado por otros desarrolladores rechazados en iPad. |
+| 2 | El binario 1.1.5 ya se había revisado el 30/07 en el mismo modelo de iPad (ronda 3). Si el revisor reutilizó la instalación, el ATT ya estaba resuelto y iOS no lo vuelve a mostrar. | No verificable: Crashlytics solo guarda 90 días y la sesión del 12/08 ya no está. |
+| 3 | El vídeo adjunto era del **simulador** y las Notes decían que el ATT salía *después* del diálogo de notificaciones, cuando el binario lo pide *antes*. | Texto de la ronda 3 de este documento. |
+| 4 | El texto del aviso (`NSUserTrackingUsageDescription`) hablaba de "recomendaciones de películas", no del uso real (anuncios personalizados), y solo existía en español. | `project.pbxproj`. Apple exige que el texto describa el uso real (5.1.1). |
+
+## Cambios de código (1.1.6)
+
+| Qué | Dónde |
+|-----|-------|
+| ATT espera a `UIApplication.applicationState == .active` (escucha `didBecomeActiveNotification` si aún no lo está), deja **0,8 s** para que se pinte la UI y, si iOS devuelve `.notDetermined` sin mostrarlo, **reintenta** (1,5 s, 3 s, 5 s). Notificaciones, UMP y AdMob siguen esperando a que el ATT se resuelva. | `iosApp/iosApp/iOSApp.swift` (`AppBootstrap`) |
+| Texto del aviso: *"This identifier will be used to show you personalised ads that are more relevant to you."* / *"Este identificador se usará para mostrarte anuncios personalizados y más relevantes para ti."* | `project.pbxproj` + `iosApp/iosApp/InfoPlist.xcstrings` (nuevo, en + es). `es` añadido a `knownRegions`, así los botones del aviso del sistema también salen en español. |
+| Botón **Subscribe** siempre visible arriba del Chat (respuesta a la ronda 3). | `ChatContent.kt` |
+| Versión 1.1.6 (Android versionCode 37, iOS build 11 en local; en release manda el tag). | `build.gradle.kts`, `project.pbxproj`, `Config.xcconfig` |
+| **Firebase iOS 12.13 → 13.2** (SPM). Firestore ≤12.19.2 confiaba en las CA intermedias comprometidas de eMudhra ([guía de Firebase](https://firebase.google.com/support/guides/compromised-emudhra-intermediate-ca)); en SPM el arreglo está en 13.1.1+. Arrastra GoogleSignIn 9.1 → 10.1 (GTMSessionFetcher 4+), AdMob 13.13, RevenueCat 5.105. | `project.pbxproj`, `Package.resolved` |
+| Quitados del binario iOS los productos de Firebase que no se usaban: `FirebaseAI` (ya no existe en Firebase 13), `FirebaseAILogic`, **`FirebaseAppDistribution-Beta`** (no debe ir en builds de App Store), `FirebaseInAppMessaging-Beta`, `FirebasePerformance`, `FirebaseRemoteConfig`, `FirebaseDatabase`, además de `RevenueCatUI` y `GoogleSignInSwift`. Menos peso y menos SDKs que recogen datos. | `project.pbxproj` |
+
+## Lo que tienes que hacer tú
+
+### 1. Vídeo del flujo ATT (sin dispositivo físico)
+No hay iPhone ni iPad físico disponible. Se adjunta una grabación del **simulador de iPad con iPadOS 26.x**, desde una instalación limpia de la build 1.1.6, y se explica con transparencia en las Notes y en la respuesta. Apple pidió un dispositivo físico, así que **puede volver a pedirlo**. Si lo hace, la siguiente opción es el Plan B.
+
+Para grabar: simulador iPad Air 11" (M3) ▸ instalar la build ▸ `xcrun simctl io booted recordVideo att.mov` ▸ abrir la app ▸ aviso ATT ▸ aviso de notificaciones ▸ Home. Antes de grabar, comprueba que en el simulador está activado Ajustes ▸ Privacidad y seguridad ▸ Seguimiento ▸ "Permitir que las apps soliciten seguimiento".
+
+### 2. App Store Connect
+- [ ] **Versión**: renombra la 1.1.5 rechazada a **1.1.6** (Distribution ▸ versión ▸ campo de versión) o crea la 1.1.6. El tag `v1.1.6` genera el binario 1.1.6.
+- [ ] **Build**: selecciona la build 1.1.6 que sube el workflow `deploy-ios.yml`.
+- [ ] **In-App Purchases and Subscriptions**: confirma que *Chat Premium* y *Remove Ads* siguen adjuntos a la versión.
+- [ ] **App Privacy**: debe seguir declarando tracking (Identifiers ▸ Device ID ▸ "Used to Track You"), coherente con el ATT. Revisa también que ya no se declare nada que solo recogían los SDKs eliminados (Performance, In-App Messaging).
+- [ ] **Sign-In Information**: la cuenta demo entra.
+- [ ] **Attachment**: el vídeo del simulador.
+- [ ] **Notes**: BLOQUE 1. **Reply** en Resolution Center: BLOQUE 2. Rellena `[FECHA]` con el día de la cita con Melissa.
+
+### Plan B (si vuelven a pedir un dispositivo físico)
+Quitar ATT del binario (`AppBootstrap`, `NSUserTrackingUsageDescription`, `InfoPlist.xcstrings`) y en App Privacy marcar que **no** hay tracking. AdMob sigue sirviendo anuncios, no personalizados. Es la otra vía que Apple ofrece en su propio mensaje y elimina este motivo de rechazo y la necesidad del vídeo.
+
+---
+
+### 🟦 BLOQUE 1 — App Review Information ▸ **Notes** (reemplaza el texto actual)
+
+```
+Demo account: use the credentials in the Sign-In Information fields above.
+
+APP TRACKING TRANSPARENCY (Guideline 2.1)
+How to see the request:
+1. Make sure Settings > Privacy & Security > Tracking > "Allow Apps to Request
+   to Track" is ON. If it is off, iOS does not show the request to any app.
+2. If Fliksy was installed during a previous review, please delete it and
+   install this build. iOS shows the ATT request only once per installation,
+   so an existing install will not show it again.
+3. Open the app. The ATT request appears about one second after the first
+   screen, before the notification request and before the advertising SDK
+   starts. No data that could be used for tracking is collected before the
+   user answers.
+
+What changed in 1.1.6: the request now waits until the app is fully active
+and its first screen is on display, and it is retried automatically if iOS
+does not present it. This addresses the case where the request did not appear
+on iPad. The purpose string now describes the actual use (personalised ads).
+
+Recording: we are an independent developer and do not have access to a
+physical iPhone or iPad. The attached recording shows this exact build, from a
+fresh install, in the iPad Air 11-inch (M3) simulator running iPadOS 26.
+
+IN-APP PURCHASES
+Chat Premium (auto-renewable subscription):
+- Chat tab (bottom bar) > "Subscribe" button at the top of the screen, or
+- Home > profile avatar (top-right corner) > "Subscription" section >
+  "Chat Premium".
+The paywall shows the subscription title, the billed amount and period, the
+auto-renewal terms, and links to the Privacy Policy and the Terms of Use
+(Apple standard EULA).
+
+Remove Ads (non-consumable) and Restore Purchases:
+Home > profile avatar (top-right corner) > "Subscription" section.
+
+Thank you for the review.
+```
+
+### 🟩 BLOQUE 2 — Resolution Center ▸ **Reply**
+
+```
+Hello,
+
+Thank you for reviewing Fliksy again, and for the App Review appointment with
+Melissa on [FECHA]. That call helped us resolve the previous issue quickly,
+and we have tried to make this submission just as easy to verify.
+
+App Tracking Transparency
+The ATT request has been in the app since build 1.1.4. It is shown on a fresh
+install, before the notification request and before any data that could be
+used for tracking is collected.
+
+Two things may explain why it was not visible on iPadOS 26.6:
+
+1. Build 1.1.5 was also reviewed on 30 July on the same iPad model. iOS shows
+   the ATT request only once per installation, so if that installation was
+   reused, the request had already been answered and would not appear again.
+   Deleting the app and installing it fresh shows it.
+
+2. On iPad, the app could ask for permission a moment before it was fully
+   active, and in that window iOS does not present the request. Build 1.1.6
+   waits until the app is fully active with its first screen on display, and
+   retries automatically if iOS does not present the request.
+
+We have also updated the purpose string so it describes the actual use
+(personalised ads), in English and Spanish.
+
+About the recording: we are an independent developer and do not own a
+physical iPhone or iPad, so we cannot provide a device recording. The attached
+recording shows this exact build from a fresh install in the iPad Air 11-inch
+(M3) simulator running iPadOS 26. The exact steps are in the Notes field. The
+only device setting required is "Allow Apps to Request to Track" in Settings >
+Privacy & Security > Tracking.
+
+We have been working through review since June, and every point raised along
+the way has been addressed: content rights, the subscription paywall, the
+location of the In-App Purchases and now ATT on iPad. We would be very
+grateful if you could verify the request on a fresh install. If anything else
+is needed for approval, please tell us exactly what and we will change it
+straight away.
+
+Thank you for your time and patience.
+
+Best regards,
+Alberto Hidalgo
+```

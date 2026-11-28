@@ -194,6 +194,7 @@
     <string name="chat_suggestion_4">Mejores dramas ganadores del Oscar de la última década</string>
     <string name="chat_error_generic">Algo ha fallado. Inténtalo de nuevo.</string>
     <string name="chat_error_network">Sin conexión a internet. Comprueba tu red e inténtalo de nuevo.</string>
+    <string name="chat_error_app_verification">No hemos podido verificar esta copia de la app, así que el asistente no está disponible. Instala Fliksy desde la tienda oficial e inténtalo de nuevo.</string>
     <string name="chat_error_quota_exceeded">Has usado todas tus preguntas este mes.</string>
     <string name="chat_quota_banner">%1$d/%2$d preguntas este mes</string>
     <string name="chat_quota_banner_premium">%1$d/%2$d preguntas este mes · Premium</string>

@@ -9,6 +9,7 @@ import dev.gitlive.firebase.functions.functions
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.io.IOException
 import kotlinx.serialization.Serializable
 
 // Streaming is cosmetic: the callable returns full text and we split into word-sized deltas.
@@ -42,7 +43,7 @@ class GeminiChatService(private val tmdbLocaleManager: TmdbLocaleManager) {
                 .invoke(ChatCompleteRequest.serializer(), payload)
                 .data(ChatCompleteResponse.serializer())
         }.getOrElse { error ->
-            emit(mapErrorToEvent(error))
+            emit(chatEventForError(error))
             return@flow
         }
 
@@ -57,13 +58,6 @@ class GeminiChatService(private val tmdbLocaleManager: TmdbLocaleManager) {
             delay(STREAM_DELAY_MS)
         }
         emit(ChatStreamEvent.Completed(text))
-    }
-
-    private fun mapErrorToEvent(error: Throwable): ChatStreamEvent {
-        if (error is FirebaseFunctionsException && error.code == FunctionsExceptionCode.RESOURCE_EXHAUSTED) {
-            return ChatStreamEvent.QuotaExceeded
-        }
-        return ChatStreamEvent.Failed(error)
     }
 
     private fun splitIntoChunks(text: String): List<String> {
@@ -102,3 +96,21 @@ private data class ChatHistoryMessage(val role: String, val content: String)
 
 @Serializable
 private data class ChatCompleteResponse(val text: String? = null)
+
+internal fun chatEventForError(error: Throwable): ChatStreamEvent {
+    if (error !is FirebaseFunctionsException) {
+        return ChatStreamEvent.Failed(
+            error,
+            if (error is IOException) ChatFailureReason.NETWORK else ChatFailureReason.GENERIC,
+        )
+    }
+    val reason = when (error.code) {
+        FunctionsExceptionCode.RESOURCE_EXHAUSTED -> return ChatStreamEvent.QuotaExceeded
+        // The callable answers UNAUTHENTICATED when App Check rejects the app (sideloaded build, unregistered debug token).
+        FunctionsExceptionCode.UNAUTHENTICATED -> ChatFailureReason.APP_VERIFICATION
+        FunctionsExceptionCode.UNAVAILABLE, FunctionsExceptionCode.DEADLINE_EXCEEDED -> ChatFailureReason.NETWORK
+        // Android reports a failed connection as INTERNAL wrapping the IOException.
+        else -> if (error.cause is IOException) ChatFailureReason.NETWORK else ChatFailureReason.GENERIC
+    }
+    return ChatStreamEvent.Failed(error, reason)
+}

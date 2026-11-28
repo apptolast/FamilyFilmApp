@@ -81,6 +81,7 @@ object AnalyticsEvents {
         const val WEAK_PASSWORD = "weak_password"
         const val CANCELLED = "cancelled"
         const val QUOTA = "quota"
+        const val APP_VERIFICATION = "app_verification"
         const val GENERIC = "generic"
         const val OTHER = "other"
     }

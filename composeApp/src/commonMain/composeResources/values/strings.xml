@@ -193,6 +193,7 @@
     <string name="chat_suggestion_4">Best Oscar-winning dramas of the last decade</string>
     <string name="chat_error_generic">Something went wrong. Try again.</string>
     <string name="chat_error_network">No internet connection. Check your network and try again.</string>
+    <string name="chat_error_app_verification">We couldn’t verify this copy of the app, so the assistant is unavailable. Install Fliksy from the official store and try again.</string>
     <string name="chat_error_quota_exceeded">You’ve used all your questions this month.</string>
     <string name="chat_quota_banner">%1$d/%2$d questions this month</string>
     <string name="chat_quota_banner_premium">%1$d/%2$d questions this month · Premium</string>

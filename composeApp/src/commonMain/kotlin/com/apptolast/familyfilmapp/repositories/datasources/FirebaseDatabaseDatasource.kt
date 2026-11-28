@@ -13,13 +13,22 @@ import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.FieldPath
 import dev.gitlive.firebase.firestore.FirebaseFirestore
+import dev.gitlive.firebase.firestore.TimestampSerializer
 import dev.gitlive.firebase.firestore.firestore
+import dev.gitlive.firebase.firestore.toDuration
 import dev.gitlive.firebase.firestore.where
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import kotlin.time.Clock
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -441,14 +450,16 @@ interface FirebaseDatabaseDatasource {
 
 // ─── Firestore DTOs ────────────────────────────────────────────────────────
 
+// username is nullable because pre-KMP clients stored an explicit null, which GitLive would
+// otherwise decode into a non-null String as the literal "null".
 @Serializable
-private data class UserFirestoreDto(
+internal data class UserFirestoreDto(
     val id: String = "",
     val email: String = "",
     val language: String = "",
     val photoUrl: String = "",
-    val username: String = "",
-    val usernameLower: String = "",
+    val username: String? = null,
+    val usernameLower: String? = null,
     val hasRemovedAds: Boolean = false,
 )
 
@@ -457,7 +468,7 @@ private fun UserFirestoreDto.toDomain(): User = User(
     email = email,
     language = language,
     photoUrl = photoUrl,
-    username = username.takeIf { it.isNotBlank() },
+    username = username?.takeIf { it.isNotBlank() },
     hasRemovedAds = hasRemovedAds,
 )
 
@@ -472,14 +483,29 @@ private fun User.toFirestoreDto(): UserFirestoreDto = UserFirestoreDto(
 )
 
 @Serializable
-private data class GroupFirestoreDto(
+internal data class GroupFirestoreDto(
     val id: String = "",
     val ownerId: String = "",
     val name: String = "",
     val imageUrl: String = "",
     val users: List<String> = emptyList(),
+    @Serializable(with = EpochMillisOrTimestampSerializer::class)
     val lastUpdated: Long? = null,
 )
+
+// Groups last written before the KMP migration store lastUpdated as a Firestore Timestamp;
+// newer clients write epoch millis. Reads accept both, writes keep epoch millis.
+private object EpochMillisOrTimestampSerializer : KSerializer<Long> {
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("EpochMillisOrTimestamp", PrimitiveKind.LONG)
+
+    override fun serialize(encoder: Encoder, value: Long) = encoder.encodeLong(value)
+
+    override fun deserialize(decoder: Decoder): Long = try {
+        decoder.decodeLong()
+    } catch (e: SerializationException) {
+        decoder.decodeSerializableValue(TimestampSerializer).toDuration().inWholeMilliseconds
+    }
+}
 
 private fun GroupFirestoreDto.toDomain(): Group = Group(
     id = id,

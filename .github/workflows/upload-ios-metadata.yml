@@ -1,0 +1,51 @@
+# App Store metadata upload — manual only.
+#
+# Runs `fastlane ios upload_store_assets` from iosApp/: pushes everything under
+# iosApp/fastlane/metadata (name, subtitle, description, keywords, promotional
+# text, release notes, marketing/support/privacy URLs) and any screenshots
+# under iosApp/fastlane/screenshots to the App Store version that is currently
+# editable ("Prepare for Submission"). It never uploads a binary and never
+# submits for review.
+#
+# Create the new version in App Store Connect first; deliver writes to the
+# version in an editable state. Uses the App Store Connect API key stored in
+# the `release` environment, the same one deploy-ios.yml uses.
+name: Upload iOS metadata
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: upload-ios-metadata
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Upload App Store metadata
+    # deliver only talks to the App Store Connect API here (no binary, no
+    # Xcode), so a Linux runner is enough.
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      - name: Run fastlane upload_store_assets
+        working-directory: iosApp
+        env:
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+          FASTLANE_TEAM_ID: ${{ secrets.FASTLANE_TEAM_ID }}
+          FASTLANE_ITC_TEAM_ID: ${{ secrets.FASTLANE_ITC_TEAM_ID }}
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+          FASTLANE_HIDE_CHANGELOG: '1'
+        run: bundle exec fastlane ios upload_store_assets

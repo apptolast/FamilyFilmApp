@@ -10,21 +10,21 @@ FamilyFilmApp is a Kotlin Multiplatform (KMP) application — Android + iOS — 
 
 | Concern | Choice |
 |---------|--------|
-| Language | Kotlin 2.4.21 multiplatform |
-| UI | Compose Multiplatform 1.12.2 (Android + iOS) |
+| Language | Kotlin 2.5.0 multiplatform |
+| UI | Compose Multiplatform 1.13.0 (Android + iOS) |
 | Architecture | Clean Architecture + MVVM |
 | DI | Koin BOM 4.2.2 (`koin-core`, `koin-compose`, `koin-compose-viewmodel`) |
-| HTTP | Ktor Client 3.6.2 (OkHttp on Android, Darwin on iOS) |
+| HTTP | Ktor Client 3.6.3 (OkHttp on Android, Darwin on iOS) |
 | Persistence | Room KMP 2.8.5 + `androidx.sqlite:sqlite-bundled` 2.7.1 |
 | Prefs | `multiplatform-settings` 1.3.0 (SharedPreferences / NSUserDefaults) |
 | Navigation | Jetpack Navigation Compose Multiplatform 2.10.x, `@Serializable` routes |
-| Firebase | GitLive 2.8.0 (Auth, Firestore, Functions, Analytics, Crashlytics, Storage) in commonMain |
+| Firebase | GitLive 3.0.0 (Auth, Firestore, Functions, Analytics, Crashlytics, Storage) in commonMain |
 | App Check | Native via `expect`/`actual` — PlayIntegrity on Android, AppAttest on iOS |
-| Images | Coil 3.6 multiplatform + ktor3 network engine |
+| Images | Coil 3.7 multiplatform + ktor3 network engine |
 | Build secrets | BuildKonfig (`com.github.gmazzo.buildconfig` 6.1.2) — single source: `local.properties` |
-| AdMob (Android) | `play-services-ads` 25.5.0, native ads + adaptive banner + app open |
-| Subscriptions | RevenueCat 11.5.0 (Android, Play Billing 9), SPM `RevenueCat` 5.x (iOS) |
-| Tests | `kotlin-test` + Mokkery 3.6 in commonTest |
+| AdMob (Android) | `play-services-ads` 25.6.0, native ads + adaptive banner + app open |
+| Subscriptions | RevenueCat 11.10.1 (Android, Play Billing 9), SPM `RevenueCat` 5.x (iOS) |
+| Tests | `kotlin-test` + Mokkery 3.7 in commonTest |
 | iOS native deps | Swift Package Manager — no CocoaPods |
 | Deployment | Fastlane + GitHub Actions (tag-driven) |
 | AGP | 9.5.3 (Gradle 9.9.3, JDK 17+) |
@@ -297,7 +297,7 @@ Initialization: each platform calls `initKoin()` exactly once.
 
 ## Testing
 
-- **Unit tests**: `composeApp/src/commonTest/` — Mokkery 3.6 for mocking, `kotlin-test` for assertions, `kotlinx-coroutines-test` + `Dispatchers.setMain()` instead of the old `MainDispatcherRule`. Example: `HomeViewModelTest.kt`.
+- **Unit tests**: `composeApp/src/commonTest/` — Mokkery 3.7 for mocking, `kotlin-test` for assertions, `kotlinx-coroutines-test` + `Dispatchers.setMain()` instead of the old `MainDispatcherRule`. Example: `HomeViewModelTest.kt`.
 - **Instrumented tests**: `composeApp/src/androidInstrumentedTest/` — Compose UI tests with Koin test modules instead of Hilt
 - **Test runner**: standard `AndroidJUnitRunner` (no more `CustomHiltTestRunner`)
 
@@ -379,9 +379,9 @@ Initialization: each platform calls `initKoin()` exactly once.
 - **`.github/workflows/build.yml`** — PR + push to `develop`. Three parallel jobs:
   - `ktlint` (Ubuntu)
   - `android-build`: `:composeApp:assembleDebug :composeApp:testDebugUnitTest`
-  - `ios-build` (macOS-14): pre-links KMP framework + `xcodebuild -sdk iphonesimulator`
+  - `ios-build` (`xcode-27` image): pre-links KMP framework + `xcodebuild -sdk iphonesimulator`
 - **`.github/workflows/deploy-android.yml`** — `v*` tag triggered. Decodes keystore + Play service account + google-services.json, renders `local.properties`, runs `bundle exec fastlane android release_from_tag` from `composeApp/`. Uploads to Production track as DRAFT.
-- **`.github/workflows/deploy-ios.yml`** — `v*` tag triggered, macOS-14. Pulls signing artifacts via `match` (read-only), `bundle exec fastlane ios release_from_tag` from `iosApp/`. Uploads to App Store Connect as DRAFT.
+- **`.github/workflows/deploy-ios.yml`** — `v*` tag triggered, `xcode-27` image (App Store uploads need the iOS 27 SDK from April 2027). Pulls signing artifacts via `match` (read-only), `bundle exec fastlane ios release_from_tag` from `iosApp/`. Uploads to App Store Connect as DRAFT.
 
 ### Secrets
 
@@ -436,12 +436,12 @@ Local secrets: copy `.env.example` to `.env` in each fastlane directory. CI uses
 
 - **Min SDK**: 26 (Android 8.0)
 - **Target SDK**: 37
-- **Compile SDK**: 37
+- **Compile SDK**: 37.1 (minor API level, required by Compose 1.13 / Coil 3.7)
 - **JVM target**: 17 (Android + JVM main)
 - **iOS deployment target**: 16.0
 - **AGP**: 9.5.3
-- **Kotlin**: 2.4.21
-- **Compose Multiplatform**: 1.12.2
+- **Kotlin**: 2.5.0
+- **Compose Multiplatform**: 1.13.0
 - **Gradle**: 9.9.3 (JDK 17+)
 
 ### ProGuard

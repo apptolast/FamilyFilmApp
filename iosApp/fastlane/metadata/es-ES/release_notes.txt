@@ -1,1 +1,1 @@
-Fliksy llega a iOS con listas compartidas, recomendaciones de películas y series en grupo, Chat Premium y opción para quitar anuncios.
+Compilada con los SDK más recientes para más estabilidad y rendimiento, y enlaces actualizados a nuestra web, soporte y política de privacidad.

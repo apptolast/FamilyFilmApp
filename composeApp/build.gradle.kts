@@ -185,15 +185,20 @@ kotlin {
 
 android {
     namespace = "com.apptolast.familyfilmapp"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    // Compose 1.13 and Coil 3.7 AARs require compiling against API 37.1 (minor SDK release).
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         applicationId = "com.apptolast.familyfilmapp"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // Release builds via Fastlane override these with -PappVersionCode/-PappVersionName.
-        versionCode = (project.findProperty("appVersionCode") as String?)?.toInt() ?: 37
-        versionName = (project.findProperty("appVersionName") as String?) ?: "1.1.6"
+        versionCode = (project.findProperty("appVersionCode") as String?)?.toInt() ?: 38
+        versionName = (project.findProperty("appVersionName") as String?) ?: "1.1.7"
 
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

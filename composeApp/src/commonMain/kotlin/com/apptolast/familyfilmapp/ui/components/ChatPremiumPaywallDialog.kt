@@ -217,5 +217,5 @@ private fun periodLabel(unit: PeriodUnit, count: Int): String {
 }
 
 // Privacy policy is hosted by AppToLast; Terms of Use points to Apple's standard EULA.
-private const val PRIVACY_POLICY_URL = "https://apptolast.github.io/FamilyFilmApp/privacy-policy"
+private const val PRIVACY_POLICY_URL = "https://albertohidalgo.apptolast.com/es/privacy/family-film"
 private const val TERMS_OF_USE_URL = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"

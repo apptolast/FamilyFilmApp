@@ -21,4 +21,4 @@ Fliksy is designed for people who love films and series, but do not want to spen
 Chat Premium is an auto-renewable subscription billed monthly. Payment is charged to your Apple Account at confirmation of purchase and renews automatically at the same price unless cancelled at least 24 hours before the end of the current period. Manage or cancel it anytime in your App Store account settings.
 
 Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privacy Policy: https://apptolast.github.io/FamilyFilmApp/privacy-policy
+Privacy Policy: https://albertohidalgo.apptolast.com/en/privacy/family-film

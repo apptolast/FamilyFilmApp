@@ -47,17 +47,17 @@ classes / sealed interfaces.
   Android, AppAttest on iOS
 
 ## Main Libraries
-- **Compose Multiplatform 1.10.3** — same UI runs on both platforms
-- **Ktor Client 3.4** (OkHttp on Android, Darwin on iOS) — replaces Retrofit
-- **Jetpack Navigation Compose MP 2.9** with `@Serializable` routes
-- **Room KMP 2.8** + `sqlite-bundled` 2.6 — offline-first local DB
-- **Coil 3.4** multiplatform images with the ktor3 network engine
+- **Compose Multiplatform 1.13** — same UI runs on both platforms
+- **Ktor Client 3.6** (OkHttp on Android, Darwin on iOS) — replaces Retrofit
+- **Jetpack Navigation Compose MP 2.10** with `@Serializable` routes
+- **Room KMP 2.8** + `sqlite-bundled` 2.7 — offline-first local DB
+- **Coil 3.7** multiplatform images with the ktor3 network engine
 - **kotlinx-coroutines / kotlinx-serialization / kotlinx-datetime**
 - **multiplatform-settings 1.3** — SharedPreferences (Android) /
   NSUserDefaults (iOS) façade
-- **BuildKonfig 6.0.9** — secrets from `local.properties` into commonMain
-- **AdMob 25.2.0** on Android; iOS via SPM (`GoogleMobileAds`) — scaffold
-- **RevenueCat 10.5.0** on Android; iOS via SPM (`RevenueCat`) — scaffold
+- **BuildKonfig 6.1.2** — secrets from `local.properties` into commonMain
+- **AdMob 25.6.0** on Android; iOS via SPM (`GoogleMobileAds`) — scaffold
+- **RevenueCat 11.10.1** on Android; iOS via SPM (`RevenueCat`) — scaffold
 - **CI/CD**: GitHub Actions; release pipelines driven by Fastlane and
   triggered by `v*` Git tags
 - **ktlint** via [jlleitschuh](https://github.com/JLLeitschuh/ktlint-gradle)

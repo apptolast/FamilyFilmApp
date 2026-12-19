@@ -1,22 +1,25 @@
 [versions]
 # Toolchain & build
 agp = "9.5.3"
-kotlin = "2.4.21"
-ksp = "2.3.14"
-composeMultiplatform = "1.12.2"
-material3 = "1.12.0-alpha03"
+kotlin = "2.5.0"
+ksp = "2.3.15"
+composeMultiplatform = "1.13.0"
+material3 = "1.13.0"
 
 # SDKs
 android-compileSdk = "37"
+android-compileSdkMinor = "1"
 android-minSdk = "26"
 android-targetSdk = "37"
 ios-deploymentTarget = "16.0"
 
 # JetBrains/AndroidX libs in commonMain
-androidx-activity = "1.13.0"
+androidx-activity = "1.13.1"
 androidx-appcompat = "1.8.0"
-androidx-core = "1.19.1"
-androidx-lifecycle = "2.11.0"
+androidx-core = "1.20.0"
+androidx-lifecycle = "2.11.1"
+# JetBrains multiplatform port of lifecycle; releases lag behind Google's androidx.lifecycle
+jetbrains-lifecycle = "2.11.0"
 androidx-navigation-compose-mp = "2.10.0"
 androidx-room = "2.8.5"
 androidx-sqlite = "2.7.1"
@@ -26,10 +29,10 @@ core-splashscreen = "1.2.0"
 # Coroutines / serialization / datetime
 coroutines = "1.11.0"
 kotlinxSerialization = "1.13.0"
-kotlinxDatetime = "0.8.0"
+kotlinxDatetime = "0.9.0"
 
 # HTTP
-ktor = "3.6.2"
+ktor = "3.6.3"
 
 # DI
 koin-bom = "4.2.2"
@@ -38,14 +41,14 @@ koin-bom = "4.2.2"
 multiplatformSettings = "1.3.0"
 
 # Images
-coil = "3.6.3"
+coil = "3.7.0"
 
 # Files / media picker (KMP)
 filekit = "0.17.1"
 
 # Firebase
-firebase-gitlive = "2.8.0"
-firebase-bom-android = "34.19.0"
+firebase-gitlive = "3.0.0"
+firebase-bom-android = "35.3.0"
 google-services-plugin = "4.6.0"
 firebase-crashlytics-plugin = "3.0.8"
 
@@ -56,9 +59,9 @@ buildkonfig = "6.1.2"
 googleid = "1.2.1"
 
 # Monetization (Android-only Android side; iOS via SPM)
-play-services-ads = "25.5.0"
+play-services-ads = "25.6.0"
 user-messaging-platform = "4.0.0"
-revenuecat = "11.5.0"
+revenuecat = "11.10.1"
 play-review-ktx = "2.0.2"
 
 # Paging (multiplatform — cashapp port; uses app.cash.paging namespace)
@@ -68,12 +71,12 @@ paging-mp = "3.3.0-alpha02-0.5.1"
 junit = "4.13.2"
 androidx-testExt = "1.3.0"
 androidx-espresso = "3.7.0"
-androidx-compose-ui-test = "1.12.1"
-mokkery = "3.6.0"
+androidx-compose-ui-test = "1.13.1"
+mokkery = "3.7.0"
 turbine = "1.2.1"
 
 # Code style
-ktlint-plugin-jlleitschuh = "14.2.0"
+ktlint-plugin-jlleitschuh = "15.0.1"
 ktlint = "1.8.0"
 
 [libraries]
@@ -112,8 +115,8 @@ compose-components-resources = { module = "org.jetbrains.compose.components:comp
 compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
 
 # Lifecycle (multiplatform)
-androidx-lifecycle-viewmodelCompose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "androidx-lifecycle" }
-androidx-lifecycle-runtimeCompose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
+androidx-lifecycle-viewmodelCompose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "jetbrains-lifecycle" }
+androidx-lifecycle-runtimeCompose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "jetbrains-lifecycle" }
 
 # Navigation Compose Multiplatform
 androidx-navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "androidx-navigation-compose-mp" }

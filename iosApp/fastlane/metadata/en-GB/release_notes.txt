@@ -1,1 +1,1 @@
-Fliksy arrives on iOS with shared watchlists, group movie and TV picks, Chat Premium recommendations and remove ads support.
+Built with the latest platform SDKs for better stability and performance, and updated links to our website, support and privacy policy.

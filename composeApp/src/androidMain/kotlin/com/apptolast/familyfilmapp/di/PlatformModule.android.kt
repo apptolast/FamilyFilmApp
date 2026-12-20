@@ -1,10 +1,10 @@
 package com.apptolast.familyfilmapp.di
 
-import com.apptolast.familyfilmapp.ads.AdsPrivacyOptions
-import com.apptolast.familyfilmapp.ads.AndroidAdsPrivacyOptions
 import android.content.Context
 import androidx.room.RoomDatabase
 import com.apptolast.familyfilmapp.ads.AdMobNativeAdManager
+import com.apptolast.familyfilmapp.ads.AdsPrivacyOptions
+import com.apptolast.familyfilmapp.ads.AndroidAdsPrivacyOptions
 import com.apptolast.familyfilmapp.ads.AndroidAppOpenAdManager
 import com.apptolast.familyfilmapp.ads.NativeAdManager
 import com.apptolast.familyfilmapp.auth.AndroidAppleSignInClient

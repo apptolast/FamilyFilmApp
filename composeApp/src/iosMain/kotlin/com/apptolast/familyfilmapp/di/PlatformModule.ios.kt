@@ -1,8 +1,8 @@
 package com.apptolast.familyfilmapp.di
 
+import androidx.room.RoomDatabase
 import com.apptolast.familyfilmapp.ads.AdsPrivacyOptions
 import com.apptolast.familyfilmapp.ads.IosAdsPrivacyOptions
-import androidx.room.RoomDatabase
 import com.apptolast.familyfilmapp.ads.IosNativeAdManager
 import com.apptolast.familyfilmapp.ads.NativeAdManager
 import com.apptolast.familyfilmapp.auth.AppleSignInClient

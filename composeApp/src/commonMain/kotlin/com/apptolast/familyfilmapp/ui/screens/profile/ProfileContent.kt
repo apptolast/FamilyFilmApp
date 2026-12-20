@@ -77,6 +77,8 @@ import com.apptolast.familyfilmapp.utils.getCountryDisplayName
 import com.apptolast.familyfilmapp.utils.toErrorString
 import familyfilmkmp.composeapp.generated.resources.Res
 import familyfilmkmp.composeapp.generated.resources.account_title
+import familyfilmkmp.composeapp.generated.resources.ads_privacy_options_subtitle
+import familyfilmkmp.composeapp.generated.resources.ads_privacy_options_title
 import familyfilmkmp.composeapp.generated.resources.attribution_tmdb
 import familyfilmkmp.composeapp.generated.resources.attribution_tmdb_link_label
 import familyfilmkmp.composeapp.generated.resources.chat_premium_active_subtitle
@@ -100,8 +102,6 @@ import familyfilmkmp.composeapp.generated.resources.restore_nothing_found
 import familyfilmkmp.composeapp.generated.resources.restore_success
 import familyfilmkmp.composeapp.generated.resources.subscription_remove_ads
 import familyfilmkmp.composeapp.generated.resources.subscription_remove_ads_subtitle
-import familyfilmkmp.composeapp.generated.resources.ads_privacy_options_subtitle
-import familyfilmkmp.composeapp.generated.resources.ads_privacy_options_title
 import familyfilmkmp.composeapp.generated.resources.subscription_restore_purchases
 import familyfilmkmp.composeapp.generated.resources.subscription_restore_purchases_subtitle
 import familyfilmkmp.composeapp.generated.resources.subscription_section_title

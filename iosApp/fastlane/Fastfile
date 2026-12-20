@@ -248,12 +248,14 @@ platform :ios do
     UI.success "Uploaded App Store metadata#{skip_screenshots ? "" : " and screenshots"}"
   end
 
-  desc "CI-only: read the Git tag from GITHUB_REF_NAME, increment build number from App Store Connect, build, upload to TestFlight."
+  desc "CI-only: read the Git tag from RELEASE_TAG (or GITHUB_REF_NAME), increment build number from App Store Connect, build, upload to TestFlight."
   lane :release_from_tag do
     setup_ci(keychain_name: "ffa-temp.keychain")
 
-    tag = ENV["GITHUB_REF_NAME"]
-    UI.user_error!("GITHUB_REF_NAME not set — this lane is meant to run from a tag-triggered GitHub Actions job") if tag.to_s.empty?
+    # RELEASE_TAG is set by the workflow: GitHub doesn't let a step override
+    # GITHUB_REF_NAME, which on workflow_dispatch is the branch, not the tag.
+    tag = ENV["RELEASE_TAG"].to_s.empty? ? ENV["GITHUB_REF_NAME"] : ENV["RELEASE_TAG"]
+    UI.user_error!("RELEASE_TAG / GITHUB_REF_NAME not set — this lane is meant to run from a tag-triggered GitHub Actions job") if tag.to_s.empty?
 
     vname = parse_tag(tag)
     api_key = app_store_connect_api_key_token

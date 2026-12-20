@@ -2,7 +2,7 @@
 #
 # Trigger model:
 #   • push a `vX.Y.Z` (or `vX.Y.Z-suffix`) tag on any branch → the workflow
-#     fires on the xcode-27 image. Fastlane reads the tag from $GITHUB_REF_NAME,
+#     fires on the xcode-27 image. Fastlane reads the tag from $RELEASE_TAG,
 #     increments CFBundleVersion from App Store Connect, builds a signed
 #     .ipa via `gym`, and uploads it to TestFlight. You decide manually when
 #     to attach a processed build to an App Store version and submit it.
@@ -136,9 +136,10 @@ jobs:
         # using MATCH_GIT_BASIC_AUTHORIZATION for HTTPS basic auth.
         working-directory: iosApp
         env:
-          # On workflow_dispatch the auto-set GITHUB_REF_NAME is the workflow
-          # branch, not the tag — override it so the lane parses correctly.
-          GITHUB_REF_NAME: ${{ inputs.tag || github.ref_name }}
+          # GitHub ignores step-level overrides of GITHUB_* variables, so on
+          # workflow_dispatch GITHUB_REF_NAME stays the branch. The lane reads
+          # RELEASE_TAG first.
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
           APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
           APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
           APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}

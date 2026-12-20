@@ -1,12 +1,22 @@
 # PR / develop pipeline for FamilyFilmApp (KMP).
 #
-# Three parallel jobs validate every push:
+# Three parallel jobs validate every pull request:
 #   • ktlint runs on Ubuntu; cheap, fails fast.
-#   • android-build runs on Ubuntu and builds the debug AAB + unit tests.
+#   • android-build runs on Ubuntu: debug APK + unit tests, plus the release R8
+#     pass so a missing keep/dontwarn rule fails the PR instead of the tag
+#     (v1.1.7 failed on R8 only at release time).
 #   • ios-build runs on the xcode-27 image and assembles the Kotlin framework
 #     for the iOS simulator, then drives `xcodebuild` against the Xcode project
 #     so Swift Package Manager resolves all native iOS dependencies. There is
 #     no CocoaPods step — SPM is the only iOS dependency manager.
+#
+# Avoiding repeated work:
+#   • Docs, store metadata, release notes and release-only workflows don't
+#     trigger a build (paths-ignore).
+#   • On push to develop (after a squash merge) only the Ubuntu jobs run: they
+#     are quick and keep the Gradle cache warm for PRs (setup-gradle only saves
+#     from the default branch). The ~20 min iOS job already ran on the PR.
+#     Run the workflow by hand (workflow_dispatch) to rebuild iOS on develop.
 #
 # Secrets feed BuildKonfig and Firebase config; they're listed inline next to
 # the step that consumes them. FIREBASE_JSON (base64 of
@@ -19,9 +29,31 @@ on:
   pull_request:
     branches:
       - develop
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'distribution/**'
+      - 'iosApp/fastlane/**'
+      - 'composeApp/fastlane/**'
+      - 'functions/**'
+      - 'Gemfile'
+      - 'Gemfile.lock'
+      - '.github/workflows/deploy-*.yml'
+      - '.github/workflows/upload-ios-metadata.yml'
   push:
     branches:
       - develop
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'distribution/**'
+      - 'iosApp/fastlane/**'
+      - 'composeApp/fastlane/**'
+      - 'functions/**'
+      - 'Gemfile'
+      - 'Gemfile.lock'
+      - '.github/workflows/deploy-*.yml'
+      - '.github/workflows/upload-ios-metadata.yml'
   workflow_dispatch:
 
 # Cancel superseded runs on the same branch — the latest push is the only one
@@ -127,8 +159,14 @@ jobs:
           REVENUECAT_APPSTORE_SDK_KEY=${{ secrets.REVENUECAT_APPSTORE_SDK_KEY }}
           EOF
 
-      - name: Build composeApp (debug) + unit tests
-        run: ./gradlew :composeApp:assembleDebug :composeApp:testDebugUnitTest --continue
+      - name: Build composeApp (debug) + unit tests + release R8
+        # minifyReleaseWithR8 runs the release shrinker without signing. Its
+        # Crashlytics mapping upload is skipped: only real releases upload.
+        run: >-
+          ./gradlew :composeApp:assembleDebug :composeApp:testDebugUnitTest
+          :composeApp:minifyReleaseWithR8
+          -x :composeApp:uploadCrashlyticsMappingFileRelease
+          --continue
 
       - name: Upload unit test reports
         if: always()
@@ -141,6 +179,9 @@ jobs:
 
   ios-build:
     name: iOS simulator build
+    # PRs and manual runs only: after a squash merge the push to develop would
+    # rebuild the same code on a ~20 min macOS job.
+    if: github.event_name != 'push'
     # Same image as deploy-ios.yml, so PRs catch iOS 27 SDK breakage before a release tag does.
     runs-on: xcode-27
     timeout-minutes: 45

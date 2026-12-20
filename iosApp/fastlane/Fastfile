@@ -21,6 +21,12 @@
 #   bundle exec fastlane ios release_from_tag     # CI-only: tag → TestFlight
 #   bundle exec fastlane ios screenshots          # demo-mode App Store screenshots (Snapfile)
 
+# 2.240.0 stops failing a TestFlight upload when altool (Xcode 27) prints its stray
+# "Failed to create URL for 'CDUploaderStateInfoResumeFilePath'" ERROR line before
+# "UPLOAD SUCCEEDED with no errors" (fastlane#30196). v1.1.7's upload succeeded but the
+# job failed on 2.235.0. Guards against an older global fastlane.
+min_fastlane_version("2.240.0")
+
 default_platform(:ios)
 
 # ---------------------------------------------------------------------------

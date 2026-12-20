@@ -150,7 +150,7 @@ export const chatComplete = functions
         {role: "user", parts: [{text: prompt}]},
       ];
 
-      let replyText = "";
+      let replyText: string;
       try {
         const result = await genAi.models.generateContent({
           model: MODEL_NAME,

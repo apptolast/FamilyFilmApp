@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.Policy
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.StarOutline
@@ -66,11 +67,12 @@ import com.apptolast.familyfilmapp.ui.components.dialogs.DeleteAccountDialog
 import com.apptolast.familyfilmapp.ui.screens.profile.components.CountryPickerDialog
 import com.apptolast.familyfilmapp.ui.sharedViewmodel.UsernameValidationState
 import com.apptolast.familyfilmapp.ui.theme.FamilyFilmAppTheme
-import com.apptolast.familyfilmapp.utils.TT_PROFILE_AVATAR
 import com.apptolast.familyfilmapp.utils.TT_PROFILE_ADS_PRIVACY_OPTIONS
+import com.apptolast.familyfilmapp.utils.TT_PROFILE_AVATAR
 import com.apptolast.familyfilmapp.utils.TT_PROFILE_DELETE_ACCOUNT
 import com.apptolast.familyfilmapp.utils.TT_PROFILE_EMAIL
 import com.apptolast.familyfilmapp.utils.TT_PROFILE_LOGOUT
+import com.apptolast.familyfilmapp.utils.TT_PROFILE_PRIVACY_POLICY
 import com.apptolast.familyfilmapp.utils.countryCodeFromLanguageTag
 import com.apptolast.familyfilmapp.utils.countryCodeToFlag
 import com.apptolast.familyfilmapp.utils.getCountryDisplayName
@@ -87,6 +89,7 @@ import familyfilmkmp.composeapp.generated.resources.chat_premium_upsell_subtitle
 import familyfilmkmp.composeapp.generated.resources.chat_premium_upsell_title
 import familyfilmkmp.composeapp.generated.resources.delete_account
 import familyfilmkmp.composeapp.generated.resources.logout
+import familyfilmkmp.composeapp.generated.resources.privacy_policy_url
 import familyfilmkmp.composeapp.generated.resources.profile_edit_username
 import familyfilmkmp.composeapp.generated.resources.profile_image_description
 import familyfilmkmp.composeapp.generated.resources.profile_section_user
@@ -100,6 +103,7 @@ import familyfilmkmp.composeapp.generated.resources.region_edit
 import familyfilmkmp.composeapp.generated.resources.restore_error
 import familyfilmkmp.composeapp.generated.resources.restore_nothing_found
 import familyfilmkmp.composeapp.generated.resources.restore_success
+import familyfilmkmp.composeapp.generated.resources.subscription_privacy_policy
 import familyfilmkmp.composeapp.generated.resources.subscription_remove_ads
 import familyfilmkmp.composeapp.generated.resources.subscription_remove_ads_subtitle
 import familyfilmkmp.composeapp.generated.resources.subscription_restore_purchases
@@ -255,6 +259,8 @@ private fun ProfileBody(
     val currentFlag = countryCodeToFlag(currentCountryCode)
     val currentCountryName = getCountryDisplayName(currentCountryCode)
     val profilePhotoUrl = user.photoUrl.trim()
+    val uriHandler = LocalUriHandler.current
+    val privacyPolicyUrl = stringResource(Res.string.privacy_policy_url)
 
     Column(
         modifier = Modifier
@@ -506,6 +512,20 @@ private fun ProfileBody(
                 )
                 HorizontalDivider()
             }
+            ProfileItem(
+                title = stringResource(Res.string.subscription_privacy_policy),
+                leadingIcon = Icons.Outlined.Policy,
+                modifier = Modifier.testTag(TT_PROFILE_PRIVACY_POLICY),
+                onClick = { uriHandler.openUri(privacyPolicyUrl) },
+                trailingContent = {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+            )
+            HorizontalDivider()
             ProfileItem(
                 title = stringResource(Res.string.logout),
                 modifier = Modifier.testTag(TT_PROFILE_LOGOUT),

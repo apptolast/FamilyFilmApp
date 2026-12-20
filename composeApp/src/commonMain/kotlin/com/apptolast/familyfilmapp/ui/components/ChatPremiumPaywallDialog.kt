@@ -42,6 +42,7 @@ import familyfilmkmp.composeapp.generated.resources.chat_paywall_renewal_disclos
 import familyfilmkmp.composeapp.generated.resources.chat_paywall_subtitle
 import familyfilmkmp.composeapp.generated.resources.chat_paywall_title
 import familyfilmkmp.composeapp.generated.resources.chat_premium_upsell_title
+import familyfilmkmp.composeapp.generated.resources.privacy_policy_url
 import familyfilmkmp.composeapp.generated.resources.subscription_period_day
 import familyfilmkmp.composeapp.generated.resources.subscription_period_month
 import familyfilmkmp.composeapp.generated.resources.subscription_period_week
@@ -65,6 +66,7 @@ fun ChatPremiumPaywallDialog(
     onDismiss: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
+    val privacyPolicyUrl = stringResource(Res.string.privacy_policy_url)
     AlertDialog(
         onDismissRequest = { if (!isPurchasing) onDismiss() },
         title = {
@@ -104,7 +106,7 @@ fun ChatPremiumPaywallDialog(
                         text = stringResource(Res.string.subscription_privacy_policy),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clickable { uriHandler.openUri(PRIVACY_POLICY_URL) },
+                        modifier = Modifier.clickable { uriHandler.openUri(privacyPolicyUrl) },
                     )
                     Text(
                         text = stringResource(Res.string.subscription_terms_of_use),
@@ -216,6 +218,6 @@ private fun periodLabel(unit: PeriodUnit, count: Int): String {
     return if (count <= 1) base else "$count $base"
 }
 
-// Privacy policy is hosted by AppToLast; Terms of Use points to Apple's standard EULA.
-private const val PRIVACY_POLICY_URL = "https://albertohidalgo.apptolast.com/es/privacy/family-film"
+// Terms of Use points to Apple's standard EULA; the privacy policy URL is the
+// privacy_policy_url string, so it follows the app language.
 private const val TERMS_OF_USE_URL = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"

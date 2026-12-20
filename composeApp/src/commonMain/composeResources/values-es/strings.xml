@@ -92,6 +92,8 @@
     <string name="notifications">Notificaciones</string>
     <string name="account_title">Cuenta</string>
     <string name="logout">Cerrar sesión</string>
+    <string name="ads_privacy_options_title">Opciones de privacidad</string>
+    <string name="ads_privacy_options_subtitle">Cambia tu consentimiento de anuncios</string>
     <string name="delete_account">Eliminar cuenta</string>
 
     <!-- DIALOGS -->

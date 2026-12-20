@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Button
@@ -66,6 +67,7 @@ import com.apptolast.familyfilmapp.ui.screens.profile.components.CountryPickerDi
 import com.apptolast.familyfilmapp.ui.sharedViewmodel.UsernameValidationState
 import com.apptolast.familyfilmapp.ui.theme.FamilyFilmAppTheme
 import com.apptolast.familyfilmapp.utils.TT_PROFILE_AVATAR
+import com.apptolast.familyfilmapp.utils.TT_PROFILE_ADS_PRIVACY_OPTIONS
 import com.apptolast.familyfilmapp.utils.TT_PROFILE_DELETE_ACCOUNT
 import com.apptolast.familyfilmapp.utils.TT_PROFILE_EMAIL
 import com.apptolast.familyfilmapp.utils.TT_PROFILE_LOGOUT
@@ -98,6 +100,8 @@ import familyfilmkmp.composeapp.generated.resources.restore_nothing_found
 import familyfilmkmp.composeapp.generated.resources.restore_success
 import familyfilmkmp.composeapp.generated.resources.subscription_remove_ads
 import familyfilmkmp.composeapp.generated.resources.subscription_remove_ads_subtitle
+import familyfilmkmp.composeapp.generated.resources.ads_privacy_options_subtitle
+import familyfilmkmp.composeapp.generated.resources.ads_privacy_options_title
 import familyfilmkmp.composeapp.generated.resources.subscription_restore_purchases
 import familyfilmkmp.composeapp.generated.resources.subscription_restore_purchases_subtitle
 import familyfilmkmp.composeapp.generated.resources.subscription_section_title
@@ -120,6 +124,7 @@ fun ProfileContent(
     hasChatPremium: Boolean,
     showChatPremiumPaywall: Boolean,
     chatPremiumPricing: SubscriptionPricing?,
+    showAdsPrivacyOptions: Boolean,
     purchaseEvents: Flow<PurchaseEvent>,
     onUsernameChange: (String) -> Unit,
     onSaveUsername: (User, String) -> Unit,
@@ -132,6 +137,7 @@ fun ProfileContent(
     onChatPremiumPaywallDismiss: () -> Unit,
     onRestorePurchases: () -> Unit,
     onRateApp: () -> Unit,
+    onAdsPrivacyOptions: () -> Unit,
     onDeleteAccount: (email: String, password: String) -> Unit,
     onSubscriptionsManage: () -> Unit,
     modifier: Modifier = Modifier,
@@ -176,6 +182,7 @@ fun ProfileContent(
                     isSaving = isSaving,
                     hasRatedApp = hasRatedApp,
                     hasChatPremium = hasChatPremium,
+                    showAdsPrivacyOptions = showAdsPrivacyOptions,
                     onUsernameChange = onUsernameChange,
                     onSaveUsername = { newUsername -> onSaveUsername(user, newUsername) },
                     onCancelEditUsername = onCancelEditUsername,
@@ -187,6 +194,7 @@ fun ProfileContent(
                     },
                     onRestorePurchase = onRestorePurchases,
                     onRateApp = onRateApp,
+                    onAdsPrivacyOptions = onAdsPrivacyOptions,
                     onDeleteUser = { showDeleteDialog = true },
                 )
             }
@@ -226,6 +234,7 @@ private fun ProfileBody(
     isSaving: Boolean,
     hasRatedApp: Boolean,
     hasChatPremium: Boolean,
+    showAdsPrivacyOptions: Boolean,
     onUsernameChange: (String) -> Unit,
     onSaveUsername: (String) -> Unit,
     onCancelEditUsername: () -> Unit,
@@ -235,6 +244,7 @@ private fun ProfileBody(
     onChatPremium: () -> Unit,
     onRestorePurchase: () -> Unit,
     onRateApp: () -> Unit,
+    onAdsPrivacyOptions: () -> Unit,
     onDeleteUser: () -> Unit,
 ) {
     var isEditingUsername by rememberSaveable { mutableStateOf(false) }
@@ -479,6 +489,23 @@ private fun ProfileBody(
         Spacer(modifier = Modifier.height(16.dp))
 
         ProfileSection(title = stringResource(Res.string.account_title)) {
+            if (showAdsPrivacyOptions) {
+                ProfileItem(
+                    title = stringResource(Res.string.ads_privacy_options_title),
+                    subtitle = stringResource(Res.string.ads_privacy_options_subtitle),
+                    leadingIcon = Icons.Outlined.PrivacyTip,
+                    modifier = Modifier.testTag(TT_PROFILE_ADS_PRIVACY_OPTIONS),
+                    onClick = onAdsPrivacyOptions,
+                    trailingContent = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                )
+                HorizontalDivider()
+            }
             ProfileItem(
                 title = stringResource(Res.string.logout),
                 modifier = Modifier.testTag(TT_PROFILE_LOGOUT),
@@ -669,6 +696,7 @@ private fun PreviewProfileContent() {
             hasChatPremium = false,
             showChatPremiumPaywall = false,
             chatPremiumPricing = null,
+            showAdsPrivacyOptions = true,
             purchaseEvents = kotlinx.coroutines.flow.emptyFlow(),
             onUsernameChange = {},
             onSaveUsername = { _, _ -> },
@@ -681,6 +709,7 @@ private fun PreviewProfileContent() {
             onChatPremiumPaywallDismiss = {},
             onRestorePurchases = {},
             onRateApp = {},
+            onAdsPrivacyOptions = {},
             onDeleteAccount = { _, _ -> },
             onSubscriptionsManage = {},
         )

@@ -2,6 +2,7 @@ package com.apptolast.familyfilmapp.ui.screens.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.apptolast.familyfilmapp.ads.AdsPrivacyOptions
 import com.apptolast.familyfilmapp.analytics.AnalyticsEvents
 import com.apptolast.familyfilmapp.analytics.AnalyticsTracker
 import com.apptolast.familyfilmapp.firebase.CrashReporter
@@ -33,6 +34,7 @@ class ProfileViewModel(
     private val tmdbLocaleManager: TmdbLocaleManager,
     private val purchaseManager: PurchaseManager,
     private val rateAppManager: RateAppManager,
+    private val adsPrivacyOptions: AdsPrivacyOptions,
     private val analyticsTracker: AnalyticsTracker,
     private val crashReporter: CrashReporter,
 ) : ViewModel() {
@@ -51,6 +53,9 @@ class ProfileViewModel(
 
     val hasRatedApp: StateFlow<Boolean> = rateAppManager.hasRatedApp
     val hasChatPremium: StateFlow<Boolean> = purchaseManager.hasChatPremium
+
+    // "Privacy options" row: only where UMP requires an entry point to change ads consent.
+    val showAdsPrivacyOptions: StateFlow<Boolean> = adsPrivacyOptions.isRequired
 
     // Chat Premium paywall shown from the Profile screen, so the purchase flow always
     // surfaces the price + Terms/Privacy links before reaching the store (Guideline 3.1.2(c)).
@@ -102,6 +107,10 @@ class ProfileViewModel(
         _usernameValidationState.update { UsernameValidationState.Idle }
         _saveError.update { null }
     }
+
+    fun refreshAdsPrivacyOptions() = adsPrivacyOptions.refresh()
+
+    fun openAdsPrivacyOptions() = adsPrivacyOptions.showForm()
 
     fun markAppAsRated() {
         analyticsTracker.logEvent(AnalyticsEvents.RATE_APP_TAPPED)

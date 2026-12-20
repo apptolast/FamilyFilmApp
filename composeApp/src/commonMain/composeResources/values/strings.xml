@@ -97,6 +97,8 @@
     <string name="notifications">Notifications</string>
     <string name="account_title">Account</string>
     <string name="logout">Logout</string>
+    <string name="ads_privacy_options_title">Privacy options</string>
+    <string name="ads_privacy_options_subtitle">Change your ad consent</string>
     <string name="delete_account">Delete Account</string>
 
     <!-- DIALOGS -->

@@ -266,6 +266,9 @@ struct iOSApp: App {
         // Install the AuthenticationServices bridge for Sign in with Apple.
         MainViewControllerKt.setAppleSignInBridge(bridge: AppleSignInBridgeImpl())
 
+        // Install the UMP bridge behind Profile's "Privacy options" (ads consent).
+        MainViewControllerKt.setAdsPrivacyOptionsBridge(bridge: AdsPrivacyOptionsBridgeImpl())
+
         // RevenueCat — prefer BuildKonfig so local.properties / CI secrets are
         // the source of truth, keeping Info.plist as a backwards-compatible fallback.
         let revenueCatKey = !BuildConfig.shared.REVENUECAT_APPSTORE_SDK_KEY.isEmpty

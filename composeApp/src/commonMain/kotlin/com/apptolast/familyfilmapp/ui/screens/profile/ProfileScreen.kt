@@ -1,6 +1,7 @@
 package com.apptolast.familyfilmapp.ui.screens.profile
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.apptolast.familyfilmapp.ui.sharedViewmodel.AuthState
@@ -20,6 +21,10 @@ fun ProfileScreen(
     val hasChatPremium by profileViewModel.hasChatPremium.collectAsState()
     val showChatPremiumPaywall by profileViewModel.showChatPremiumPaywall.collectAsState()
     val chatPremiumPricing by profileViewModel.chatPremiumPricing.collectAsState()
+    val showAdsPrivacyOptions by profileViewModel.showAdsPrivacyOptions.collectAsState()
+
+    // UMP only knows whether the entry point is required after the launch consent check.
+    LaunchedEffect(Unit) { profileViewModel.refreshAdsPrivacyOptions() }
 
     val user = (authState as? AuthState.Authenticated)?.user
 
@@ -32,6 +37,7 @@ fun ProfileScreen(
         hasChatPremium = hasChatPremium,
         showChatPremiumPaywall = showChatPremiumPaywall,
         chatPremiumPricing = chatPremiumPricing,
+        showAdsPrivacyOptions = showAdsPrivacyOptions,
         purchaseEvents = profileViewModel.purchaseEvent,
         onUsernameChange = profileViewModel::onUsernameChange,
         onSaveUsername = profileViewModel::saveUsername,
@@ -44,6 +50,7 @@ fun ProfileScreen(
         onChatPremiumPaywallDismiss = profileViewModel::dismissChatPremiumPaywall,
         onRestorePurchases = profileViewModel::restorePurchases,
         onRateApp = profileViewModel::markAppAsRated,
+        onAdsPrivacyOptions = profileViewModel::openAdsPrivacyOptions,
         onDeleteAccount = { email, password -> authViewModel.deleteUser(email, password) },
         onSubscriptionsManage = { /* Platform-specific Play Store deep link wired in androidMain */ },
     )

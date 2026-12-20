@@ -1,6 +1,8 @@
 package com.apptolast.familyfilmapp
 
 import androidx.compose.ui.window.ComposeUIViewController
+import com.apptolast.familyfilmapp.ads.IosAdsPrivacyOptions
+import com.apptolast.familyfilmapp.ads.IosAdsPrivacyOptionsBridge
 import com.apptolast.familyfilmapp.auth.IosAppleSignInBridge
 import com.apptolast.familyfilmapp.auth.IosAppleSignInClient
 import com.apptolast.familyfilmapp.auth.IosGoogleSignInBridge
@@ -46,6 +48,11 @@ fun setGoogleSignInBridge(bridge: IosGoogleSignInBridge) {
 // Swift-callable entry point: installs the AuthenticationServices bridge implemented in iosApp/.
 fun setAppleSignInBridge(bridge: IosAppleSignInBridge) {
     IosAppleSignInClient.installBridge(bridge)
+}
+
+// Swift-callable entry point: installs the UMP privacy options bridge implemented in iosApp/.
+fun setAdsPrivacyOptionsBridge(bridge: IosAdsPrivacyOptionsBridge) {
+    IosAdsPrivacyOptions.installBridge(bridge)
 }
 
 // Swift-callable entry point: installs the RevenueCat bridge implemented in iosApp/.

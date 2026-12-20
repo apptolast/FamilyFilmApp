@@ -50,9 +50,10 @@ classes / sealed interfaces.
   `FFA/{buildType}/users|usernames|groups|movies`, with per-member statuses in
   `groups/{id}/movieStatuses`
 - **Storage**: group images
-- **Functions**: `chatComplete` (AI assistant, Gemini on Vertex AI) and
-  `revokeAppleToken` (Sign in with Apple revocation on account deletion);
-  see [Cloud Functions](#cloud-functions)
+- **Functions**: `chatComplete` (AI assistant, Gemini on Vertex AI),
+  `revokeAppleToken` (Sign in with Apple revocation on account deletion) and
+  `cleanupDeletedUser` (deletes a user's groups, lists, username and chat
+  counter when their Auth account is deleted); see [Cloud Functions](#cloud-functions)
 - **Cloud Messaging**: push notifications about new releases, one topic per
   language (`new_releases_es` / `new_releases_en`)
 - **Analytics**: `Firebase.analytics.logEvent` in commonMain

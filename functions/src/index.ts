@@ -6,4 +6,5 @@
  */
 
 export {chatComplete} from "./chatComplete";
+export {cleanupDeletedUser} from "./cleanupDeletedUser";
 export {revokeAppleToken} from "./revokeAppleToken";

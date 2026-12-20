@@ -233,9 +233,10 @@ tag and the build number from the stores, so nothing needs bumping by hand.
 | iOS      | `cd iosApp && bundle exec fastlane ios upload_store_assets` | `upload-ios-metadata.yml` (manual) | Uploads the App Store texts in `iosApp/fastlane/metadata/` |
 
 Both uploads stay as drafts or internal builds: promoting them to production
-is a manual step in Play Console and App Store Connect. The Android lane
-doesn't upload release notes, so paste them from `distribution/whatsnew/`
-into the Play Console draft.
+is a manual step in Play Console and App Store Connect. The Android lanes
+upload the release notes in `distribution/whatsnew/` (`whatsnew-<language>`,
+up to 500 characters each); the iOS ones live in
+`iosApp/fastlane/metadata/<language>/release_notes.txt`.
 
 To re-release a platform without moving the tag, run its deploy workflow
 manually with the `tag` input (the version name). `deploy-android.yml` also

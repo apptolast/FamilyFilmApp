@@ -17,6 +17,8 @@
 #   bundle exec fastlane android internal         # build + upload to Internal testing as DRAFT
 #   bundle exec fastlane android release_from_tag # CI-only: tag → Internal testing as DRAFT
 
+require "tmpdir"
+
 default_platform(:android)
 
 # ---------------------------------------------------------------------------
@@ -31,6 +33,10 @@ AAB_PATH        = File.join(
   COMPOSE_APP_DIR,
   "build/outputs/bundle/release/composeApp-release.aab"
 )
+
+# Release notes, one file per Play language: whatsnew-en-GB, whatsnew-es-ES, …
+WHATSNEW_DIR = File.join(ROOT_DIR, "distribution/whatsnew")
+PLAY_RELEASE_NOTES_MAX = 500
 
 # Tracks fastlane queries when computing the next versionCode. Play enforces
 # global uniqueness across tracks, so we have to take the max of all of them.
@@ -49,6 +55,31 @@ def default_version_code
   match = text.match(/versionCode\s*=.*\?:\s*(\d+)/) || text.match(/versionCode\s*=\s*(\d+)/)
   UI.user_error!("versionCode default not found in #{BUILD_GRADLE}") unless match
   match[1].to_i
+end
+
+# supply reads release notes from <metadata_path>/<language>/changelogs/. The
+# repo keeps them in distribution/whatsnew, so copy them into a throwaway
+# metadata tree that holds only the changelogs (listing texts and images are
+# still skipped). Fails early if a file is empty or longer than Play allows.
+def release_notes_metadata_path
+  files = Dir[File.join(WHATSNEW_DIR, "whatsnew-*")]
+  UI.user_error!("No release notes found in #{WHATSNEW_DIR}") if files.empty?
+
+  dir = Dir.mktmpdir("play-release-notes")
+  files.each do |file|
+    language = File.basename(file).delete_prefix("whatsnew-")
+    text = File.read(file, encoding: "UTF-8").strip
+    UI.user_error!("#{file} is empty") if text.empty?
+    if text.length > PLAY_RELEASE_NOTES_MAX
+      UI.user_error!("#{file} has #{text.length} characters; Play allows #{PLAY_RELEASE_NOTES_MAX}")
+    end
+
+    changelogs = File.join(dir, language, "changelogs")
+    FileUtils.mkdir_p(changelogs)
+    File.write(File.join(changelogs, "default.txt"), text)
+    UI.message("Release notes #{language}: #{text.length}/#{PLAY_RELEASE_NOTES_MAX} characters")
+  end
+  dir
 end
 
 def default_version_name
@@ -146,7 +177,9 @@ platform :android do
       skip_upload_metadata: true,
       skip_upload_images: true,
       skip_upload_screenshots: true,
-      skip_upload_changelogs: true
+      # Release notes from distribution/whatsnew (see release_notes_metadata_path).
+      metadata_path: release_notes_metadata_path,
+      skip_upload_changelogs: false
     )
     UI.success "Uploaded to Internal testing as DRAFT — versionCode #{vcode}, versionName #{vname}"
     UI.message "Open Play Console → Internal testing to review and roll out."
@@ -174,7 +207,9 @@ platform :android do
       skip_upload_metadata: true,
       skip_upload_images: true,
       skip_upload_screenshots: true,
-      skip_upload_changelogs: true
+      # Release notes from distribution/whatsnew (see release_notes_metadata_path).
+      metadata_path: release_notes_metadata_path,
+      skip_upload_changelogs: false
     )
     UI.success "Uploaded v#{vname} (versionCode #{vcode}) to Internal testing as DRAFT"
   end

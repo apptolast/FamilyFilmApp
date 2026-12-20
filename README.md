@@ -6,20 +6,26 @@
 ![GitHub pull requests](https://img.shields.io/github/issues-pr/apptolast/FamilyFilmApp)
 
 
-# FamilyFilmApp
+# Fliksy
+
+[Google Play](https://play.google.com/store/apps/details?id=com.apptolast.familyfilmapp) ·
+[App Store](https://apps.apple.com/app/fliksy/id6770247680) ·
+Privacy policy ([EN](https://albertohidalgo.apptolast.com/en/privacy/family-film) / [ES](https://albertohidalgo.apptolast.com/es/privacy/family-film))
 
 ### Description
 
-This application solves the common problem of deciding what movies or TV series to watch when multiple people gather together. It's often difficult to reach consensus since someone has usually already seen what the majority wants to watch, or everyone has different preferences.
+Fliksy solves the common problem of deciding what movies or TV series to watch when multiple people gather together. It's often difficult to reach consensus since someone has usually already seen what the majority wants to watch, or everyone has different preferences.
 
-The app allows you to track movies you've watched and add ones to your watchlist. Our sophisticated algorithm filters this information across all group members and recommends movies that everyone will enjoy during your next movie night or family gathering.
+The app lets you track the movies and series you've watched and add others to your watchlist. It crosses that information across all group members and recommends titles everyone will enjoy during your next movie night or family gathering. An AI assistant (Gemini) answers movie and series questions and suggests what to watch.
+
+The repository, Gradle module and package name (`com.apptolast.familyfilmapp`) keep the project's original name, FamilyFilmApp.
 
 # Architecture and Technologies
 
-FamilyFilmApp ships on **Android and iOS** from a single Kotlin Multiplatform
+Fliksy ships on **Android and iOS** from a single Kotlin Multiplatform
 codebase rooted at `composeApp/`. The Xcode project under `iosApp/` embeds the
 KMP framework via the standard `:composeApp:embedAndSignAppleFrameworkForXcode`
-Gradle task — there is no CocoaPods integration.
+Gradle task. There is no CocoaPods integration.
 
 ## Design Pattern
 **MVVM + Clean Architecture**: stateful Screen + stateless Content + UiState +
@@ -32,32 +38,44 @@ ViewModel per feature in `commonMain`. ViewModels are platform-agnostic (no
 classes / sealed interfaces.
 
 ## Dependency Injection
-**Koin** (BOM 4.2.1). Three modules: `dataModule`, `presentationModule`,
+**Koin** (BOM 4.2.2). Three modules: `dataModule`, `presentationModule`,
 `platformModule` (the latter `expect`/`actual`). Constructor injection only;
 `viewModelOf(::X)` plus `koinViewModel<X>()` in composables.
 
-## Firebase (GitLive Multiplatform)
-- **Auth** — email/password + Google OAuth (Credential Manager on Android,
-  GoogleSignIn-iOS on iOS), email verification, account deletion
-- **Firestore** — real-time `Flow` listeners; structure `FFA/{buildType}/users|groups|movies`
-- **Functions** — `chatComplete` callable for the AI chat assistant
-- **Analytics** — `Firebase.analytics.logEvent` in commonMain
-- **Crashlytics** — release-only; commonMain wrapper at `firebase/CrashReporter.kt`
-- **App Check** — `expect fun installAppCheckProvider`; PlayIntegrity on
-  Android, AppAttest on iOS
+## Firebase (GitLive Multiplatform 3.0)
+- **Auth**: email/password, Google (Credential Manager on Android,
+  GoogleSignIn-iOS on iOS) and Sign in with Apple (iOS), email verification,
+  account deletion
+- **Firestore**: real-time `Flow` listeners; structure
+  `FFA/{buildType}/users|usernames|groups|movies`, with per-member statuses in
+  `groups/{id}/movieStatuses`
+- **Storage**: group images
+- **Functions**: `chatComplete` (AI assistant, Gemini on Vertex AI) and
+  `revokeAppleToken` (Sign in with Apple revocation on account deletion);
+  see [Cloud Functions](#cloud-functions)
+- **Cloud Messaging**: push notifications about new releases, one topic per
+  language (`new_releases_es` / `new_releases_en`)
+- **Analytics**: `Firebase.analytics.logEvent` in commonMain
+- **Crashlytics**: release-only; commonMain wrapper at `firebase/CrashReporter.kt`
+- **App Check**: Play Integrity on Android, App Attest on iOS (debug
+  provider in debug builds)
 
 ## Main Libraries
-- **Compose Multiplatform 1.13** — same UI runs on both platforms
-- **Ktor Client 3.6** (OkHttp on Android, Darwin on iOS) — replaces Retrofit
+- **Kotlin 2.5** and **Compose Multiplatform 1.13**: the same UI runs on both platforms
+- **Ktor Client 3.6** (OkHttp on Android, Darwin on iOS) for the TMDB API
 - **Jetpack Navigation Compose MP 2.10** with `@Serializable` routes
-- **Room KMP 2.8** + `sqlite-bundled` 2.7 — offline-first local DB
+- **Room KMP 2.8** + `sqlite-bundled` 2.7: offline-first local DB
 - **Coil 3.7** multiplatform images with the ktor3 network engine
 - **kotlinx-coroutines / kotlinx-serialization / kotlinx-datetime**
-- **multiplatform-settings 1.3** — SharedPreferences (Android) /
+- **multiplatform-settings 1.3**: SharedPreferences (Android) /
   NSUserDefaults (iOS) façade
-- **BuildKonfig 6.1.2** — secrets from `local.properties` into commonMain
-- **AdMob 25.6.0** on Android; iOS via SPM (`GoogleMobileAds`) — scaffold
-- **RevenueCat 11.10.1** on Android; iOS via SPM (`RevenueCat`) — scaffold
+- **BuildKonfig 6.1.2**: secrets from `local.properties` into commonMain
+- **AdMob**: `play-services-ads` 25.6 on Android, `GoogleMobileAds` on iOS
+  (banner, native and app-open ads), with the User Messaging Platform for
+  consent and App Tracking Transparency on iOS
+- **RevenueCat**: 11.10 on Android, `RevenueCat` 5.x on iOS ("remove ads"
+  and the premium AI assistant)
+- **Tests**: `kotlin-test` + Mokkery 3.7 in `commonTest`
 - **CI/CD**: GitHub Actions; release pipelines driven by Fastlane and
   triggered by `v*` Git tags
 - **ktlint** via [jlleitschuh](https://github.com/JLLeitschuh/ktlint-gradle)
@@ -79,20 +97,22 @@ The Kotlin Multiplatform module pulls every secret it needs from the
 git-ignored `local.properties` at the project root, exposes them in
 `commonMain` via [BuildKonfig](https://github.com/gmazzo/gradle-buildconfig-plugin),
 and reads `composeApp/google-services.json` through the Google Services
-plugin. Copy `local.properties.example` to `local.properties` and fill
-the eight required keys before running Gradle:
+plugin. Copy `local.properties.example` to `local.properties` and fill in
+the keys before running Gradle:
 
-| Key                              | Where to get it                                                          |
-|----------------------------------|--------------------------------------------------------------------------|
-| `sdk.dir`                        | Local Android SDK path (e.g. `~/Library/Android/sdk`)                    |
-| `WEB_ID_CLIENT`                  | Firebase console → Authentication → Sign-in providers → Google → Web SDK |
-| `TMDB_ACCESS_TOKEN`              | themoviedb.org → Settings → API → v3 bearer token                        |
-| `ADMOB_APPLICATION_ID`           | AdMob console → App settings                                             |
-| `ADMOB_BOTTOM_BANNER_ID`         | AdMob console → Ad units → bottom banner                                 |
-| `ADMOB_APP_OPEN_ID`              | AdMob console → Ad units → app open                                      |
-| `ADMOB_NATIVE_HOME_ID`           | AdMob console → Ad units → native (home)                                 |
-| `REVENUECAT_PLAY_SDK_KEY`        | RevenueCat dashboard → Project settings → API keys (Play, prod)          |
-| `REVENUECAT_PLAY_SDK_KEY_TEST`   | RevenueCat dashboard → Project settings → API keys (Play, sandbox)       |
+| Key                                    | Where to get it                                                          |
+|----------------------------------------|--------------------------------------------------------------------------|
+| `sdk.dir`                              | Local Android SDK path (e.g. `~/Library/Android/sdk`)                    |
+| `WEB_ID_CLIENT`                        | Firebase console → Authentication → Sign-in providers → Google → Web SDK |
+| `TMDB_ACCESS_TOKEN`                    | themoviedb.org → Settings → API → v4 read access token                   |
+| `ADMOB_APPLICATION_ID`                 | AdMob console → App settings (Android app)                               |
+| `ADMOB_BOTTOM_BANNER_ID`               | AdMob console → Ad units → bottom banner (Android)                       |
+| `ADMOB_APP_OPEN_ID`                    | AdMob console → Ad units → app open (Android)                            |
+| `ADMOB_NATIVE_HOME_ID`                 | AdMob console → Ad units → native, home (Android)                        |
+| `ADMOB_*_IOS` (same four keys)         | The same AdMob values for the iOS app                                    |
+| `REVENUECAT_PLAY_SDK_KEY`              | RevenueCat dashboard → Project settings → API keys (Play, prod)          |
+| `REVENUECAT_PLAY_SDK_KEY_TEST`         | RevenueCat dashboard → Project settings → API keys (Play, sandbox)       |
+| `REVENUECAT_APPSTORE_SDK_KEY`          | RevenueCat dashboard → Project settings → API keys (App Store)           |
 
 Access them from Kotlin (`commonMain`) as
 `com.apptolast.familyfilmapp.BuildConfig.TMDB_ACCESS_TOKEN`, etc.
@@ -102,83 +122,61 @@ Access them from Kotlin (`commonMain`) as
 Create a Firebase project, register the Android app, add your SHA-1 key
 under the General tab, download `google-services.json` and drop it into
 `composeApp/`. iOS uses the same Firebase project: drag
-`GoogleService-Info.plist` into `iosApp/iosApp/` from Xcode. In CI both
-files are decoded from base64 secrets — see `.github/workflows/`.
+`GoogleService-Info.plist` into `iosApp/iosApp/` from Xcode and make sure it
+belongs to the `iosApp` target. In CI both files are decoded from base64
+secrets (see `.github/workflows/`).
 
-#### Swift Package Manager (iOS only)
+#### iOS dependencies (Swift Package Manager)
 
-This project does **not** use CocoaPods. All iOS-native dependencies
-come from SPM and are added once via Xcode:
+This project does **not** use CocoaPods. The iOS-native packages are already
+declared in `iosApp/iosApp.xcodeproj`; Xcode resolves them on the first build:
 
-1. Open `iosApp/iosApp.xcodeproj` in Xcode → File → Add Package Dependencies.
-2. Add each of these repositories with the rule "Up to Next Major Version":
+| Package | URL | Minimum version | Used for |
+|---------|-----|-----------------|----------|
+| Firebase iOS SDK | `https://github.com/firebase/firebase-ios-sdk` | 13.2.0 | Auth, Firestore, Functions, Storage, Analytics, Crashlytics, Messaging, App Check |
+| Google Mobile Ads | `https://github.com/googleads/swift-package-manager-google-mobile-ads.git` | 13.13.0 | AdMob banner, native and app-open ads |
+| User Messaging Platform | `https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git` | 3.1.0 | AdMob consent form |
+| RevenueCat | `https://github.com/RevenueCat/purchases-ios-spm.git` | 5.105.0 | In-app purchases |
+| GoogleSignIn-iOS | `https://github.com/google/GoogleSignIn-iOS.git` | 10.1.0 | Google sign-in |
 
-   | Package | URL | Products | Used by |
-   |---------|-----|----------|---------|
-   | Firebase iOS SDK | `https://github.com/firebase/firebase-ios-sdk.git` (11.x) | `FirebaseAuth`, `FirebaseFirestore`, `FirebaseFunctions`, `FirebaseAnalytics`, `FirebaseCrashlytics`, `FirebaseAppCheck`, `FirebaseCore` | GitLive Firebase wrappers (block 10) |
-   | Google Mobile Ads | `https://github.com/googleads/swift-package-manager-google-mobile-ads.git` | `GoogleMobileAds` | AdMob native ads + adaptive banner (block 15 follow-up) |
-   | User Messaging Platform | `https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git` | `UserMessagingPlatform` | AdMob consent flow (block 15 follow-up) |
-   | RevenueCat | `https://github.com/RevenueCat/purchases-ios-spm.git` | `RevenueCat` | Subscriptions (block 15 follow-up) |
-   | GoogleSignIn-iOS | `https://github.com/google/GoogleSignIn-iOS.git` | `GoogleSignIn` | Google sign-in on iOS (block 15 follow-up) |
+The Firebase SDKs that GitLive needs on iOS come through a local package,
+`iosApp/KotlinMultiplatformLinkedPackage`, generated by the Kotlin SwiftPM
+import. After changing the GitLive version or any other Kotlin dependency
+with Swift packages, regenerate it with:
 
-3. Drag `GoogleService-Info.plist` from your Firebase project into
-   `iosApp/iosApp/` and make sure the file is in the `iosApp` target.
+```bash
+./gradlew :composeApp:integrateLinkagePackage
+```
 
-4. Update `iosApp/iosApp/Info.plist`:
-   - `GADApplicationIdentifier` — your AdMob app id (same value as
-     `ADMOB_APPLICATION_ID` in `local.properties`).
-   - `GIDClientID` — your `WEB_ID_CLIENT` from `local.properties`.
-   - `SKAdNetworkItems` — copy the dictionary list from
-     [Google's reference page](https://developers.google.com/admob/ios/ios14).
-   - `NSUserTrackingUsageDescription` is already filled in; tweak the
-     copy to taste.
+`iosApp/iosApp/Info.plist` holds `GADApplicationIdentifier` (the iOS AdMob
+app id), `GIDClientID` (the iOS OAuth client id), `SKAdNetworkItems` and
+`NSUserTrackingUsageDescription`.
 
-5. The Kotlin `ComposeApp` framework is embedded into the Xcode target
-   via the Gradle task `:composeApp:embedAndSignAppleFrameworkForXcode`,
-   invoked by an Xcode Build Phase Run Script before "Compile Sources" —
-   no Podfile, no `pod install`.
+#### Native iOS bridges
 
-#### iOS cinterop wiring (block 15 follow-up)
+Features that need an iOS SDK with no Kotlin binding are written in Swift
+under `iosApp/iosApp/` and handed to Kotlin at startup from `iOSApp.swift`.
+Each one implements a Kotlin interface declared in `iosMain`:
 
-`iosMain` ships scaffolds that need cinterop bindings to the SPM
-modules:
-
-- [`IosGoogleSignInClient`](composeApp/src/iosMain/kotlin/com/apptolast/familyfilmapp/auth/IosGoogleSignInClient.kt)
-- [`IosRevenueCatPurchaseManager`](composeApp/src/iosMain/kotlin/com/apptolast/familyfilmapp/purchases/IosRevenueCatPurchaseManager.kt)
-- The `AdMobNativeAdManager` and adaptive banner — currently a no-op
-  on iOS pending the same cinterop work.
-
-Each class's KDoc lists the exact `.def` content you need to add
-under `composeApp/src/nativeInterop/cinterop/` and the
-`cinterops { ... }` block to register in
-`composeApp/build.gradle.kts`'s iOS target. Until that wiring is in
-place these screens render gracefully (the auth flow falls back to
-email/password, paywall buttons resolve to "Cancelled", and the Home
-screen renders without native ads).
-
-#### What works on iOS today (after block 15)
-
-| Feature | Status |
-|---------|--------|
-| Firestore / Auth / Functions / Analytics / Crashlytics | ✅ via GitLive (block 10) |
-| App Check | ✅ DebugProvider in debug, AppAttest default in release (set from `iOSApp.swift`) |
-| Email/password login + Google email-link verification | ✅ |
-| Group CRUD, movie statuses, chat | ✅ |
-| In-app review prompt | ✅ via `SKStoreReviewController` (block 15) |
-| Google Sign-In | ⏳ scaffold — needs cinterop |
-| RevenueCat paywall + restore | ⏳ scaffold — needs cinterop |
-| AdMob banner + native ads | ⏳ no-op — needs cinterop |
+| Feature | Kotlin interface (`iosMain`) | Swift implementation |
+|---------|------------------------------|----------------------|
+| Google sign-in | `IosGoogleSignInBridge` | `GoogleSignInBridgeImpl.swift` |
+| Sign in with Apple | `IosAppleSignInBridge` | `AppleSignInBridgeImpl.swift` |
+| RevenueCat purchases | `IosRevenueCatPurchaseBridge` | `RevenueCatPurchaseBridgeImpl.swift` |
+| Banner and native ads | `BannerAdViewFactory`, `NativeAdViewFactory` (registered in `BannerAdBridge` / `NativeAdBridge`) | `BannerAdViewFactoryImpl.swift`, `NativeAdBridgeImpl.swift` |
+| App-open ads | n/a (Swift only) | `AppOpenAdManager.swift` |
+| Ads consent + ATT | n/a (Swift only) | `ConsentManager.swift` |
 
 ## Building and running
 
 ```bash
-# Android — debug build + unit tests
+# Android: debug build + unit tests
 ./gradlew :composeApp:assembleDebug :composeApp:testDebugUnitTest
 
 # Android instrumented Compose tests (requires an emulator/device)
 ./gradlew :composeApp:connectedDebugAndroidTest
 
-# iOS — open the Xcode project and Build/Run; Xcode invokes
+# iOS: open the Xcode project and Build/Run; Xcode invokes
 # :composeApp:embedAndSignAppleFrameworkForXcode for you
 open iosApp/iosApp.xcodeproj
 
@@ -186,26 +184,68 @@ open iosApp/iosApp.xcodeproj
 ./gradlew :composeApp:ktlintFormat
 ```
 
-JDK 17 is required (AGP 8.13.2 + Kotlin 2.3 toolchain). The Android target
-ships JVM 17 bytecode; iOS uses arm64/simulator-arm64 frameworks.
+Toolchain: JDK 17, Gradle 9.9.3, AGP 9.5.3 and Kotlin 2.5.0. Android builds
+against compileSdk 37.1 (needed by Compose 1.13 and Coil 3.7), targets SDK 37
+and runs on Android 8.0+ (minSdk 26). iOS builds with Xcode 27 (App Store
+uploads require the iOS 27 SDK) and runs on iOS 18.2+.
+
+## Cloud Functions
+
+`functions/` holds the callable Cloud Functions (TypeScript, Node 22,
+`firebase-functions` 7 using its v1 API, region `europe-west2`):
+
+```bash
+cd functions
+npm ci
+npm run build   # tsc → lib/
+npm run lint    # eslint 10, flat config in eslint.config.js
+```
+
+They are deployed by hand, not by CI:
+`firebase deploy --only functions` (`firebase.json` runs the build first).
+
+## Continuous integration
+
+`.github/workflows/build.yml` runs on pull requests and pushes to `develop`:
+
+| Job | Runner | What it does |
+|-----|--------|--------------|
+| ktlint | Ubuntu | `:composeApp:ktlintCheck` |
+| Android build & unit tests | Ubuntu | `assembleDebug`, `testDebugUnitTest` and the release R8 step (`minifyReleaseWithR8`), so shrinker errors show up in the PR instead of at release time |
+| iOS simulator build | `xcode-27` | Links the KMP framework and builds the app for the simulator. Runs on pull requests and manual runs, not again on the push to `develop` |
+
+Changes that only touch docs, store metadata, release notes, `functions/`,
+the `Gemfile` or the deploy workflows don't trigger it (`paths-ignore`).
 
 ## Deployment (Fastlane + GitHub Actions)
 
-Releases are tag-driven: pushing a `vX.Y.Z` tag triggers both
-`deploy-android.yml` and `deploy-ios.yml`. Both upload as **DRAFT**, so the
-final rollout still requires a human click in Play Console / App Store
-Connect.
+Releases are tag-driven. Merge `develop` into `main` through a
+`deploy/vX.Y.Z` pull request, then push a `vX.Y.Z` tag: it triggers both
+`deploy-android.yml` and `deploy-ios.yml`. The version name comes from the
+tag and the build number from the stores, so nothing needs bumping by hand.
 
 | Platform | Lane (manual) | CI workflow | Behaviour |
 |----------|---------------|-------------|-----------|
-| Android  | `cd composeApp && bundle exec fastlane android internal` | — | Builds AAB, uploads to Internal testing as DRAFT |
-| Android  | `cd composeApp && bundle exec fastlane android release_from_tag` | `.github/workflows/deploy-android.yml` | Tag → versionName, Play tracks max+1 → versionCode, uploads to Production as DRAFT |
-| iOS      | `cd iosApp && bundle exec fastlane ios beta` | — | Builds .ipa, uploads to TestFlight |
-| iOS      | `cd iosApp && bundle exec fastlane ios release_from_tag` | `.github/workflows/deploy-ios.yml` | Tag → CFBundleShortVersionString, latest+1 → CFBundleVersion, uploads to App Store Connect as DRAFT |
+| Android  | `cd composeApp && bundle exec fastlane android internal` | n/a | Builds the AAB and uploads it to Internal testing as DRAFT |
+| Android  | `cd composeApp && bundle exec fastlane android release_from_tag` | `deploy-android.yml` | Tag → versionName, highest versionCode on Play + 1 → versionCode, uploads to **Internal testing as DRAFT** |
+| iOS      | `cd iosApp && bundle exec fastlane ios beta` | n/a | Builds the .ipa and uploads it to TestFlight |
+| iOS      | `cd iosApp && bundle exec fastlane ios release_from_tag` | `deploy-ios.yml` (`xcode-27` runner) | Tag → CFBundleShortVersionString, latest TestFlight build + 1 → CFBundleVersion, uploads to **TestFlight** (internal testers) |
+| iOS      | `cd iosApp && bundle exec fastlane ios upload_store_assets` | `upload-ios-metadata.yml` (manual) | Uploads the App Store texts in `iosApp/fastlane/metadata/` |
+
+Both uploads stay as drafts or internal builds: promoting them to production
+is a manual step in Play Console and App Store Connect. The Android lane
+doesn't upload release notes, so paste them from `distribution/whatsnew/`
+into the Play Console draft.
+
+To re-release a platform without moving the tag, run its deploy workflow
+manually with the `tag` input (the version name). `deploy-android.yml` also
+accepts a `ref` input to build a branch or commit, for example `develop` with
+a fix, under that tag's version.
 
 Local Fastlane setup:
 
-1. `bundle install` (uses the root `Gemfile`).
+1. `bundle install` (uses the root `Gemfile`; fastlane 2.240 or newer is
+   required, older versions report successful iOS uploads as failures).
 2. Copy each `composeApp/fastlane/.env.example` and
    `iosApp/fastlane/.env.example` to `.env` and fill in the values
    (Play Console service account JSON, App Store Connect API key, match
@@ -251,5 +291,3 @@ Koin Android tests: https://insert-koin.io/docs/reference/koin-android/instrumen
 
 [<img alt="Discord" height="35" src="https://img.shields.io/badge/-Discord-7289DA?style=flat-square&amp;logo=discord&amp;logoColor=white"/>](https://discord.gg/wyPDmk6Fda)
 <img alt="Twitch Status" height="35" src="https://img.shields.io/twitch/status/AndroidZen"/>
-
-

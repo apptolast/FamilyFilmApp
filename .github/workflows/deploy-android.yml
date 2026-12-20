@@ -7,7 +7,9 @@
 #     the Internal testing track as DRAFT (you publish it manually in Play
 #     Console once you're happy with it).
 #   • workflow_dispatch with an existing tag name → re-runs the release for
-#     that tag (e.g. when a previous run failed at the upload step).
+#     that tag (e.g. when a previous run failed at the upload step). Set `ref`
+#     to build a fix from a branch while keeping the tag's version, so the
+#     iOS build of that tag does not have to be redone (v1.1.7: R8 rule).
 #
 # All secrets live in repo settings → Secrets and variables → Actions:
 #   SIGNING_KEY_B64                         base64 of FamilyFilmApp_keystore.jks
@@ -39,8 +41,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing tag to (re)release, e.g. v1.1.0'
+        description: 'Existing tag to (re)release, e.g. v1.1.0 (gives the version name)'
         required: true
+        type: string
+      ref:
+        description: 'Optional branch or SHA to build instead of the tag (e.g. develop with a fix)'
+        required: false
         type: string
 
 concurrency:
@@ -62,9 +68,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           # On workflow_dispatch the ref defaults to the workflow file's
-          # branch — explicitly check out the requested tag instead so the
-          # AAB is built from the tagged commit.
-          ref: ${{ inputs.tag || github.ref }}
+          # branch — explicitly check out the requested tag (or the `ref`
+          # override) so the AAB is built from the intended commit.
+          ref: ${{ inputs.ref || inputs.tag || github.ref }}
           fetch-depth: 0
 
       - name: Set up JDK 17

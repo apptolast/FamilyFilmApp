@@ -26,6 +26,11 @@
 # Google Mobile Ads (kept lightweight; AdMob SDK ships its own consumer rules)
 -dontwarn com.google.android.gms.**
 
+# kotlinx-datetime 0.9: JvmTimeZone.toString() references java.time.zone.ZoneRulesProvider,
+# which Android's java.time does not ship. The call is never reached on Android, so R8
+# only needs to stop failing the release build on the missing class.
+-dontwarn java.time.zone.ZoneRulesProvider
+
 # kotlin-xmlpull
 -dontwarn org.xmlpull.v1.**
 -dontnote org.xmlpull.v1.**

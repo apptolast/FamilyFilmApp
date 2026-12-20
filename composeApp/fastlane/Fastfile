@@ -152,10 +152,12 @@ platform :android do
     UI.message "Open Play Console → Internal testing to review and roll out."
   end
 
-  desc "CI-only: read the Git tag from GITHUB_REF_NAME, compute versionCode from Play, build, upload to Internal testing as DRAFT."
+  desc "CI-only: read the Git tag from RELEASE_TAG (or GITHUB_REF_NAME), compute versionCode from Play, build, upload to Internal testing as DRAFT."
   lane :release_from_tag do
-    tag = ENV["GITHUB_REF_NAME"]
-    UI.user_error!("GITHUB_REF_NAME not set — this lane is meant to run from a tag-triggered GitHub Actions job") if tag.to_s.empty?
+    # RELEASE_TAG is set by the workflow: GitHub doesn't let a step override
+    # GITHUB_REF_NAME, which on workflow_dispatch is the branch, not the tag.
+    tag = ENV["RELEASE_TAG"].to_s.empty? ? ENV["GITHUB_REF_NAME"] : ENV["RELEASE_TAG"]
+    UI.user_error!("RELEASE_TAG / GITHUB_REF_NAME not set — this lane is meant to run from a tag-triggered GitHub Actions job") if tag.to_s.empty?
 
     vname = parse_tag(tag)
     vcode = next_version_code_from_play

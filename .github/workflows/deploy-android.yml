@@ -2,7 +2,7 @@
 #
 # Trigger model:
 #   • push a `vX.Y.Z` (or `vX.Y.Z-suffix`) tag on any branch → the workflow
-#     fires. Fastlane reads the tag from $GITHUB_REF_NAME, computes the next
+#     fires. Fastlane reads the tag from $RELEASE_TAG, computes the next
 #     versionCode by querying Play, builds a signed AAB and uploads it to
 #     the Internal testing track as DRAFT (you publish it manually in Play
 #     Console once you're happy with it).
@@ -153,9 +153,10 @@ jobs:
         env:
           # Fastlane's Appfile reads SUPPLY_JSON_KEY for Play Console auth.
           SUPPLY_JSON_KEY: ${{ runner.temp }}/secrets/play.json
-          # On workflow_dispatch the auto-set GITHUB_REF_NAME is the workflow
-          # branch, not the tag — override it so the lane parses correctly.
-          GITHUB_REF_NAME: ${{ inputs.tag || github.ref_name }}
+          # GitHub ignores step-level overrides of GITHUB_* variables, so on
+          # workflow_dispatch GITHUB_REF_NAME stays the branch. The lane reads
+          # RELEASE_TAG first.
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: bundle exec fastlane android release_from_tag
 
       - name: Upload AAB as workflow artifact

@@ -1,6 +1,8 @@
 package com.apptolast.familyfilmapp.di
 
 import androidx.room.RoomDatabase
+import com.apptolast.familyfilmapp.ads.AdsPrivacyOptions
+import com.apptolast.familyfilmapp.ads.IosAdsPrivacyOptions
 import com.apptolast.familyfilmapp.ads.IosNativeAdManager
 import com.apptolast.familyfilmapp.ads.NativeAdManager
 import com.apptolast.familyfilmapp.auth.AppleSignInClient
@@ -31,6 +33,7 @@ actual val platformModule = module {
     singleOf(::IosGoogleSignInClient) bind GoogleSignInClient::class
     singleOf(::IosAppleSignInClient) bind AppleSignInClient::class
     singleOf(::IosRevenueCatPurchaseManager) bind PurchaseManager::class
+    singleOf(::IosAdsPrivacyOptions) bind AdsPrivacyOptions::class
     // IosNativeAdManager delegates the actual GADAdLoader call to Swift via NativeAdBridge.
     single<NativeAdManager> { IosNativeAdManager(get()) }
 }

@@ -3,6 +3,8 @@ package com.apptolast.familyfilmapp.di
 import android.content.Context
 import androidx.room.RoomDatabase
 import com.apptolast.familyfilmapp.ads.AdMobNativeAdManager
+import com.apptolast.familyfilmapp.ads.AdsPrivacyOptions
+import com.apptolast.familyfilmapp.ads.AndroidAdsPrivacyOptions
 import com.apptolast.familyfilmapp.ads.AndroidAppOpenAdManager
 import com.apptolast.familyfilmapp.ads.NativeAdManager
 import com.apptolast.familyfilmapp.auth.AndroidAppleSignInClient
@@ -57,6 +59,13 @@ actual val platformModule = module {
     }
     single<NativeAdManager> { AdMobNativeAdManager(androidContext(), get()) }
     single { AndroidAppOpenAdManager(androidContext(), get()) }
+    single<AdsPrivacyOptions> {
+        AndroidAdsPrivacyOptions(
+            context = androidContext(),
+            activityHolder = get(),
+            crashReporter = get(),
+        )
+    }
     single<PurchaseManager> {
         RevenueCatPurchaseManager(
             context = androidContext(),

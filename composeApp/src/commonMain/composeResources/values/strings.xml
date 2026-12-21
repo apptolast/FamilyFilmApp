@@ -97,6 +97,10 @@
     <string name="notifications">Notifications</string>
     <string name="account_title">Account</string>
     <string name="logout">Logout</string>
+    <!-- The privacy policy page in the app language (same page as the store listings). -->
+    <string name="privacy_policy_url">https://albertohidalgo.apptolast.com/en/privacy/family-film</string>
+    <string name="ads_privacy_options_title">Privacy options</string>
+    <string name="ads_privacy_options_subtitle">Change your ad consent</string>
     <string name="delete_account">Delete Account</string>
 
     <!-- DIALOGS -->
